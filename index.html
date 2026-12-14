@@ -83,12 +83,22 @@
   ul.plain { padding-left: 20px }
   ul.plain li { margin-bottom: 10px }
   footer { border-top: 1px solid var(--line); padding: 28px 0 42px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere }
+  .source { font-size: 14px; margin-left: auto }
+  #decisions { margin-top: 14px; scroll-margin-top: 16px }
+  #decisions summary { cursor: pointer; color: var(--accent); font-weight: 600; width: fit-content }
+  #decisions .intro { font-size: 14px; margin-bottom: 12px }
+  .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+  .choices button { border-radius: 10px; min-width: 0; overflow: hidden; background: #0c2030 }
+  .choices img { display: block; width: 100%; height: auto }
+  .choices button:hover { outline: 2px solid var(--accent); outline-offset: 2px }
+  .choices button[aria-pressed="true"] { outline: 4px solid var(--accent); outline-offset: 2px }
   [hidden] { display: none }
   @media (max-width: 720px) {
     .wrap { padding: 0 16px }
     header { padding: 22px 0 16px; justify-content: center; text-align: center }
     nav { gap: 14px; font-size: 14px }
     figcaption { font-size: 14px; text-wrap: pretty }
+    .choices { grid-template-columns: 1fr 1fr }
     .filters { grid-template-columns: 1fr 1fr; gap: 8px }
     input { grid-column: 1 / -1 }
     select { padding: 11px 6px; font-size: 14px }
@@ -103,6 +113,7 @@
   <h1>Awesome Agentic Segmentation</h1>
   <nav aria-label="Main">
     <a href="#browse">Browse</a>
+    <a href="#decisions">Decisions</a>
     <a href="#patterns">Patterns</a>
     <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation">GitHub</a>
     <a lang="zh-CN" href="https://github.com/qingchenzhguang/awesome-agentic-segmentation/blob/main/README.zh-CN.md">中文</a>
@@ -141,76 +152,87 @@
       <option value="papers">Papers</option>
     </select>
   </div>
+  <details id="decisions">
+    <summary>Agent decisions<span id="selected"></span></summary>
+    <p class="intro">Choose a decision to see matching agents. Each project shows one example from its source code.</p>
+    <noscript><img class="hero" src="assets/decisions.svg" alt="Tool selection, target identification, prompt revisions and mask edits"></noscript>
+    <div class="choices" hidden>
+      <button type="button" data-value="tool" aria-pressed="false" aria-label="Choose a tool"><img src="assets/decisions.svg#tool" alt="" width="480" height="240"></button>
+      <button type="button" data-value="target" aria-pressed="false" aria-label="Identify the target"><img src="assets/decisions.svg#target" alt="" width="480" height="240"></button>
+      <button type="button" data-value="prompt" aria-pressed="false" aria-label="Revise the prompt"><img src="assets/decisions.svg#prompt" alt="" width="480" height="240"></button>
+      <button type="button" data-value="mask" aria-pressed="false" aria-label="Edit the mask"><img src="assets/decisions.svg#mask" alt="" width="480" height="240"></button>
+    </div>
+  </details>
   <p id="empty" hidden>No matching entries. Try a different term or clear the filters.</p>
 </section>
 <section id="agents" class="catalogue">
 <h2>Agents &amp; Applications</h2>
 <p class="intro">From selecting a model for the first request to choosing how to correct a mask.</p>
 <div class="grid">
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="mask">
         <h3><a href="https://github.com/Wayne2Wang/VASA">VASA</a> <a class="paper" href="https://arxiv.org/abs/2605.19410">paper</a></h3>
-        <p>Training-free vision-harnessing agent for open ad-hoc segmentation: a VLM coordinates SAM 3 through planning, mask editing, scrutiny and error recovery while keeping one working mask persistent, inspectable and editable, and each run saves a trace viewer plus the tool-call history.</p>
-        <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">2D</span></div>
+        <p>A vision-language model (VLM) replaces, adds or removes regions in a working mask using SAM 3 candidates. The updated overlay goes back into the conversation for the next decision. Each run saves the tool history for trace playback.</p>
+        <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">2D</span><a class="source" href="https://github.com/Wayne2Wang/VASA/blob/7310a0b0c6a876ff39a272f2398caf0234fe289e/src/engine/agent_core.py#L865-L960" aria-label="VASA: Edit the mask in source code">Mask · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="prompt">
         <h3><a href="https://github.com/CUHK-AIM-Group/MedSAM-Agent">MedSAM-Agent</a> <a class="paper" href="https://arxiv.org/abs/2602.03320">paper</a></h3>
-        <p>Qwen3-VL agent trained with multi-turn reinforcement learning to choose positive/negative points, boxes or an early stop for a medical segmenter (MedSAM2, SAM 2.1 or IMISNet), with single-image and batch inference scripts plus an RL training recipe.</p>
-        <div class="tags"><span class="tag">Medical</span><span class="tag">Points</span><span class="tag">Boxes</span><span class="tag">2D</span></div>
+        <p>Qwen3-VL uses the previous mask to choose a positive or negative point, a box or an early stop. The repository includes inference scripts and a multi-turn RL recipe. Supported segmenters include MedSAM2, SAM 2.1 and IMISNet.</p>
+        <div class="tags"><span class="tag">Medical</span><span class="tag">Points</span><span class="tag">Boxes</span><span class="tag">2D</span><a class="source" href="https://github.com/CUHK-AIM-Group/MedSAM-Agent/blob/bfb43bece3527858ecde1468e8675cef9fabfac8/infer/unibiomed_inference_toolusing.py#L375-L452" aria-label="MedSAM-Agent: Revise the prompt in source code">Prompt · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="tool">
         <h3><a href="https://github.com/uni-medical/MedSegAgent">MedSegAgent</a> </h3>
-        <p>Multi-agent AutoGen pipeline that maps a free-text medical segmentation request to dataset-specific nnU-Net models and label IDs through coarse-to-fine query filtering; a TotalSegAgent branch adds a runnable CT/MR segmentation service and web viewer.</p>
-        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">3D</span></div>
+        <p>MedSegAgent narrows a request to a dataset, an nnU-Net model and label IDs. Its routing evaluation scores dataset selection. The TotalSegAgent branch also runs CT/MR segmentation.</p>
+        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">3D</span><a class="source" href="https://github.com/uni-medical/MedSegAgent/blob/08dfcf3bffd45a8594d8fc06cc1b3af903fe93d8/agents/c2f_tree_search.py#L461-L480" aria-label="MedSegAgent: Choose a tool in source code">Tool · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="prompt">
         <h3><a href="https://github.com/aim-uofa/SegAgent">SegAgent</a> <a class="paper" href="https://arxiv.org/abs/2503.08625">paper</a></h3>
-        <p>MLLM trained to imitate human annotator trajectories: it issues a sequence of interactions to an interactive segmentor to build and refine a mask over several steps, and the weights, inference code and HLMAT trajectory dataset are released.</p>
-        <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">Interactive</span><span class="tag">2D</span></div>
+        <p>A model trained on annotator trajectories reads the previous mask and proposes a click for SimpleClick. The release includes inference code, weights and HLMAT trajectories.</p>
+        <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">Interactive</span><span class="tag">2D</span><a class="source" href="https://github.com/aim-uofa/SegAgent/blob/21eca0a76a800440f3e4d8a8300b65f59f8dc782/evaltools/refcocog_eval.py#L503-L606" aria-label="SegAgent: Revise the prompt in source code">Prompt · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="tool">
         <h3><a href="https://github.com/ZJUMAI/VoxelSage">VoxelSage</a> <a class="paper" href="https://arxiv.org/abs/2609.37648">paper</a></h3>
-        <p>Self-hosted abdominal CT workspace where a natural-language agent drives imaging skills — segmentation through VISTA3D or TotalSegmentator, quantitative measurements, key-slice selection and interactive 3D reconstruction — behind a web UI and a documented Skills API.</p>
-        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">Interactive</span><span class="tag">3D</span></div>
+        <p>A language agent calls abdominal CT skills and analyses failed calls. The workspace supports VISTA3D or TotalSegmentator, measurements, 3D reconstruction and an interactive mask editor.</p>
+        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">Interactive</span><span class="tag">3D</span><a class="source" href="https://github.com/ZJUMAI/VoxelSage/blob/f559cb54409a4c2a8ef7b4ef24e25b174f43a299/Port_A/core/server.py#L1787-L1830" aria-label="VoxelSage: Choose a tool in source code">Tool · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Microscopy">
+      <article class="card" data-domains="Microscopy" data-decision="prompt">
         <h3><a href="https://github.com/yuxi120407/GenCELLAgent">GenCellAgent</a> </h3>
-        <p>Training-free multi-agent system for cellular microscopy that routes each image to specialist or generalist segmenters (Cellpose, µSAM, ERNet, MitoNet, LISA, SegGPT) in a plan–execute–evaluate loop, with VLM-based quality scoring, human corrections and remembered configurations.</p>
-        <div class="tags"><span class="tag">Microscopy</span><span class="tag">Text</span><span class="tag">Interactive</span><span class="tag">2D</span></div>
+        <p>GenCellAgent routes microscopy images to specialist segmenters. In its organelle feedback script, a visual critic reviews the result and guides the next set of SAM 3 prompts. Its cell workflows also support human corrections.</p>
+        <div class="tags"><span class="tag">Microscopy</span><span class="tag">Text</span><span class="tag">Interactive</span><span class="tag">2D</span><a class="source" href="https://github.com/yuxi120407/GenCELLAgent/blob/c71f69d9a50c9d925b37806e1032940e62a32c2b/Scenario_Automatic/test_all_feedback.py#L867-L940" aria-label="GenCellAgent: Revise the prompt in source code">Prompt · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Microscopy">
+      <article class="card" data-domains="Microscopy" data-decision="prompt">
         <h3><a href="https://github.com/janelia-cellmap/ask-to-mask">ask-to-mask</a> </h3>
-        <p>Electron-microscopy organelle segmentation with an agentic refinement loop: a vision-language model writes the prompt, a generator draws the mask, and a VLM critic drives further iterations; SAM 3 point prompts and majority voting over orthogonal planes produce 3D masks.</p>
-        <div class="tags"><span class="tag">Microscopy</span><span class="tag">Text</span><span class="tag">Points</span><span class="tag">2D</span><span class="tag">3D</span></div>
+        <p>A vision-language critic scores a generated organelle mask. The loop can accept it, rewrite the prompt or adjust points. The critic score is an estimate of quality. For 3D, SAM 3 predictions from orthogonal planes vote on the mask.</p>
+        <div class="tags"><span class="tag">Microscopy</span><span class="tag">Text</span><span class="tag">Points</span><span class="tag">2D</span><span class="tag">3D</span><a class="source" href="https://github.com/janelia-cellmap/ask-to-mask/blob/48210848d7857b736070741e6919f775638fd25f/src/ask_to_mask/agents/loop.py#L308-L344" aria-label="ask-to-mask: Revise the prompt in source code">Prompt · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Remote sensing">
+      <article class="card" data-domains="Remote sensing" data-decision="mask">
         <h3><a href="https://github.com/WithoutOcean/FarmSeeker">FarmSeeker</a> </h3>
-        <p>Remote-sensing farmland segmentation agent that detects ambiguous regions, retrieves extra spatio-temporal imagery, reasons across dates and refines the mask with SAM 2.1; the accompanying GSFS-Bench is described as a global-scale farmland segmentation benchmark that supports reasoning–querying.</p>
-        <div class="tags"><span class="tag">Remote sensing</span><span class="tag">Text</span><span class="tag">Masks</span><span class="tag">2D</span></div>
+        <p>FarmSeeker inspects a farmland overlay and retrieves other views or dates for ambiguous regions. The answer determines whether to add or subtract a SAM 2.1 region. The project also describes GSFS-Bench for farmland segmentation.</p>
+        <div class="tags"><span class="tag">Remote sensing</span><span class="tag">Text</span><span class="tag">Masks</span><span class="tag">2D</span><a class="source" href="https://github.com/WithoutOcean/FarmSeeker/blob/0ab2ba620fb0c318def90ef8414b0c0b5d0178d0/FarmSeeker/module/FarmSeeker_Retrieve_reason_offline.py#L209-L234" aria-label="FarmSeeker: Edit the mask in source code">Mask · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Video">
+      <article class="card" data-domains="Video" data-decision="target">
         <h3><a href="https://github.com/iSEE-Laboratory/Refer-Agent">Refer-Agent</a> <a class="paper" href="https://arxiv.org/abs/2602.03595">paper</a></h3>
-        <p>Collaborative multi-agent system for referring video object segmentation, where reasoning and reflection stages build and check the target description before SAM 2 propagates masks through the video.</p>
-        <div class="tags"><span class="tag">Video</span><span class="tag">Text</span><span class="tag">Video</span></div>
+        <p>Refer-Agent checks candidate boxes on key frames and uses failed visual checks to rewrite the target description before SAM 2 propagates masks through the video.</p>
+        <div class="tags"><span class="tag">Video</span><span class="tag">Text</span><span class="tag">Video</span><a class="source" href="https://github.com/iSEE-Laboratory/Refer-Agent/blob/2df842c251b26213963e97408204a0969bcf6d1b/eval/Ovis_infer_refytb.py#L1279-L1355" aria-label="Refer-Agent: Identify the target in source code">Target · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="tool">
         <h3><a href="https://github.com/mdialameh/Agentic-SAM">Agentic-SAM</a> </h3>
-        <p>Local ultrasound assistant that uses LangGraph tool orchestration over SAM 3, Medical-SAM3 and MedSAM2 to segment a PTMC bounding box, track it frame by frame through RFA video and post live tracking notes.</p>
-        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">Boxes</span><span class="tag">2D</span></div>
+        <p>LangGraph coordinates SAM 3, Medical-SAM3 and MedSAM2 for ultrasound. The model receives tool results including boxes, scores and a reference to the cached masks. The project also includes frame-by-frame RFA video tracking with live notes.</p>
+        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">Boxes</span><span class="tag">2D</span><a class="source" href="https://github.com/mdialameh/Agentic-SAM/blob/9588b5ced4447d0e5983daf240261407e96d3b7b/agent_api/tools.py#L242-L268" aria-label="Agentic-SAM: Choose a tool in source code">Tool · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="tool">
         <h3><a href="https://github.com/Wangyixinxin/MMedAgent">MMedAgent</a> <a class="paper" href="https://aclanthology.org/2024.findings-emnlp.510/">paper</a></h3>
-        <p>Multimodal medical agent trained to select and call specialist tools, including MedSAM for box-prompted segmentation and Grounding DINO plus MedSAM for text-prompted segmentation, across modalities that include MRI, CT, X-ray, histology and gross pathology.</p>
-        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">Boxes</span><span class="tag">2D</span></div>
+        <p>MMedAgent chooses a specialist tool for each request. Its segmentation options include MedSAM for a box and Grounding DINO with MedSAM for a text description.</p>
+        <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">Boxes</span><span class="tag">2D</span><a class="source" href="https://github.com/Wangyixinxin/MMedAgent/blob/d5ae05c4d4351253d6c464a704dcb71caa461acb/llava/serve/gradio_web_server_mmedagent.py#L476-L518" aria-label="MMedAgent: Choose a tool in source code">Tool · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Remote sensing">
+      <article class="card" data-domains="Remote sensing" data-decision="tool">
         <h3><a href="https://github.com/Chen-Yang-Liu/Change-Agent">Change-Agent</a> <a class="paper" href="https://ieeexplore.ieee.org/document/10591792">paper</a></h3>
-        <p>LLM agent built on Lagent for bi-temporal remote-sensing images: it runs a multi-level change interpretation model to obtain change masks and descriptions, then answers follow-up questions about the changes.</p>
-        <div class="tags"><span class="tag">Remote sensing</span><span class="tag">Text</span><span class="tag">2D</span></div>
+        <p>A language agent calls a change interpreter on images from two dates. The resulting mask can feed object counts and follow-up answers. The reviewed path shows no mask revision.</p>
+        <div class="tags"><span class="tag">Remote sensing</span><span class="tag">Text</span><span class="tag">2D</span><a class="source" href="https://github.com/Chen-Yang-Liu/Change-Agent/blob/68cbaa7f388b36e4fc10872f7a2911482d26ae5b/lagent-main/lagent/actions/image_change_interpreter.py#L84-L128" aria-label="Change-Agent: Choose a tool in source code">Tool · source ↗</a></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="prompt">
         <h3><a href="https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-">LORE</a> </h3>
-        <p>Interactive agentic framework for 3D tumor segmentation: a policy observes the current mask, error residuals and shape descriptors, chooses which correction to request (click, box, scribble) and decides when to stop; the agent code is released, datasets and weights are not.</p>
-        <div class="tags"><span class="tag">Medical</span><span class="tag">Interactive</span><span class="tag">3D</span></div>
+        <p>LORE requests a click, box or scribble, or stops. In the released evaluation, its policy uses Dice computed against a reference mask alongside error and shape cues. The release provides agent code, with weights and datasets supplied separately by users.</p>
+        <div class="tags"><span class="tag">Medical</span><span class="tag">Interactive</span><span class="tag">3D</span><a class="source" href="https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-/blob/4f31f7c7e9afced811acd2bf487dc5af22ddb83f/src-agentic/test.py#L1019-L1050" aria-label="LORE: Revise the prompt in source code">Prompt · source ↗</a></div>
       </article>
 </div>
 </section>
@@ -218,12 +240,12 @@
 <h2>Harnesses &amp; Frameworks</h2>
 <p class="intro">Reusable execution machinery: planning, code generation and tests, presets, traces, budgets, retries and evaluation splits.</p>
 <div class="grid">
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="">
         <h3><a href="https://github.com/landing-ai/vision-agent">VisionAgent</a> </h3>
         <p>Library that plans a vision task, generates runnable Python that calls a large tool set — including SAM 2-based instance segmentation and video tracking — then tests the generated code and iterates until its test case passes. The repository description now marks the project deprecated in favour of LandingAI&#x27;s Agentic Document Extraction.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="">
         <h3><a href="https://github.com/sameed-khan/agentic-segmentation">agentic-segmentation</a> </h3>
         <p>Research harness in which a general coding agent drives nnInteractive through a small set of seg_* tools to segment 3D MRI tumours; versioned harness presets, per-run traces, evaluation splits and a reproducible experiment log are part of the repository.</p>
         <div class="tags"><span class="tag">Medical</span><span class="tag">Interactive</span><span class="tag">3D</span></div>
@@ -234,52 +256,52 @@
 <h2>Tools &amp; Integrations</h2>
 <p class="intro">Backends, MCP servers, skills, plugins and fixed pipelines an agent can call. The host and the backend are the point.</p>
 <div class="grid">
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="">
         <h3><a href="https://github.com/facebookresearch/sam3">SAM 3</a> </h3>
         <p>Meta&#x27;s promptable concept segmentation model, released with inference and fine-tuning code and a bundled agent package in which a multimodal LLM calls tools such as segment_phrase, examine_each_mask, select_masks and report_no_mask over a bounded number of turns.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">Points</span><span class="tag">Boxes</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Medical|Microscopy">
+      <article class="card" data-domains="Medical|Microscopy" data-decision="">
         <h3><a href="https://github.com/MIC-DKFZ/nninteractive-agent">nnInteractive Agent</a> <a class="paper" href="https://arxiv.org/abs/2610.31080">paper</a></h3>
         <p>MCP server plus agent skill that gives a host agent (Claude Code, Codex or another MCP client) tools to prompt nnInteractive with scribbles, boxes and points, inspect 3D renders, undo and correct; a web demo and an agent benchmark are included.</p>
         <div class="tags"><span class="tag">Medical</span><span class="tag">Microscopy</span><span class="tag">Interactive</span><span class="tag">3D</span></div>
       </article>
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="">
         <h3><a href="https://github.com/lillyguisnet/sam3-segmentation">SAM 3 Segmentation Skill</a> </h3>
         <p>Agent skill that wraps SAM 3 behind staged CLI commands — find, click, everything, then audit, select, review-sheets, refine and export — so a host agent can review proposals, record reversible decisions and export PNG or COCO RLE masks.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">Points</span><span class="tag">Boxes</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="">
         <h3><a href="https://github.com/adambarbato/ComfyUI-Segmentation-Agent">ComfyUI Segmentation Agent</a> </h3>
         <p>ComfyUI node that asks a vision LLM to break a character description into SAM 3 phrases, renders numbered mask candidates back to the model, and iterates until the model accepts a subset.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Natural images|Video">
+      <article class="card" data-domains="Natural images|Video" data-decision="">
         <h3><a href="https://github.com/IDEA-Research/Grounded-SAM-2">Grounded SAM 2</a> </h3>
         <p>Demo pipelines that chain Grounding DINO or Florence-2 with SAM 2 for open-vocabulary image masks and video object tracking; a fixed pipeline rather than an agent, but a common segmentation backend in agent stacks.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Video</span><span class="tag">Text</span><span class="tag">2D</span><span class="tag">Video</span></div>
       </article>
-      <article class="card" data-domains="Microscopy">
+      <article class="card" data-domains="Microscopy" data-decision="">
         <h3><a href="https://github.com/janelia-cellmap/proofreader-mcp">proofreader-mcp</a> </h3>
         <p>MCP server for image-centric proofreading of segmentation objects: it stores per-object screenshots as resources, ranks likely overmerge, oversegment, junk or misclassified cases for the host LLM to judge, and records human verdicts without running any model itself.</p>
         <div class="tags"><span class="tag">Microscopy</span><span class="tag">No prompt</span><span class="tag">3D</span></div>
       </article>
-      <article class="card" data-domains="Remote sensing">
+      <article class="card" data-domains="Remote sensing" data-decision="">
         <h3><a href="https://github.com/yuyi1008688/gfm-mcp">gfm-mcp</a> </h3>
         <p>MCP server that exposes geospatial foundation model inference as tools — building extraction, water segmentation, object detection, change detection, zero-shot scene classification and embeddings — so an LLM agent can call remote-sensing segmentation from CPU.</p>
         <div class="tags"><span class="tag">Remote sensing</span><span class="tag">Text</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="">
         <h3><a href="https://github.com/zhaoyouj/mcp-slicer">MCP-Slicer</a> </h3>
         <p>MCP server that lets a client drive 3D Slicer: list MRML nodes, execute Python inside the Slicer environment and capture screenshots of slice and 3D views, which supplies the visual feedback step of a ReAct-style loop.</p>
         <div class="tags"><span class="tag">Medical</span><span class="tag">No prompt</span><span class="tag">3D</span></div>
       </article>
-      <article class="card" data-domains="Microscopy">
+      <article class="card" data-domains="Microscopy" data-decision="">
         <h3><a href="https://github.com/llnl/bioimage-agent">BioImage-Agent</a> </h3>
         <p>napari plugin that exposes the viewer over MCP through a socket server, letting external agents inspect images and call napari&#x27;s public API from a separate process.</p>
         <div class="tags"><span class="tag">Microscopy</span><span class="tag">No prompt</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="">
         <h3><a href="https://github.com/medmcp/medmcp">MedMCP</a> </h3>
         <p>On-premise agentic workspace for medical imaging: a locally served model plans the work, installable tool stacks do the computation, and a viewer shows images with segmentation overlays; by default nothing leaves the machine.</p>
         <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">3D</span></div>
@@ -290,7 +312,7 @@
 <h2>Evaluation &amp; Benchmarks</h2>
 <p class="intro">What is measured matters: a script that runs, a model judging its own mask and accuracy against annotation are different things.</p>
 <div class="grid">
-      <article class="card" data-domains="Microscopy">
+      <article class="card" data-domains="Microscopy" data-decision="">
         <h3><a href="https://github.com/BIABench/BIABench">BIABench</a> <a class="paper" href="https://arxiv.org/abs/2609.34274">paper</a></h3>
         <p>Benchmark of 16 real bioimage-analysis tasks reconstructed from published studies, scored both on the produced result and on how the analysis was carried out; it ships adapters for coding agents such as Claude Code, Codex and DeepSeek Harness behind a single run(instruction, input_dir, output_dir) interface.</p>
         <div class="tags"><span class="tag">Microscopy</span><span class="tag">Text</span><span class="tag">2D</span></div>
@@ -309,17 +331,17 @@
 <h2>Examples &amp; Tutorials</h2>
 <p class="intro">Runnable walkthroughs. Each belongs to a project listed above; it is a way in, not a separate project.</p>
 <div class="grid">
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="">
         <h3><a href="https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb">SAM 3 Agent notebook</a> </h3>
         <p>Official notebook that runs the SAM 3 agent end to end: it builds SAM 3, points it at a vLLM-served Qwen3-VL, and calls run_single_image_inference on a text query, writing the prediction, a rendered mask and the agent history.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="">
         <h3><a href="https://github.com/Wayne2Wang/VASA/tree/main/outputs">VASA demo and trace viewer</a> </h3>
         <p>Three ready-made queries on the bundled example image with their recorded outputs; opening trace.html replays planning, tool calls and mask edits step by step without running anything.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="">
         <h3><a href="https://github.com/MIC-DKFZ/nninteractive-agent#web-demo">nnInteractive Agent web demo</a> </h3>
         <p>Browser demo that runs the same MCP tools and skill behind a chat with live 2D/3D views, for showing agent-driven 3D annotation to people who have no agent installed.</p>
         <div class="tags"><span class="tag">Medical</span><span class="tag">Interactive</span><span class="tag">3D</span></div>
@@ -330,22 +352,22 @@
 <h2>Papers &amp; Surveys</h2>
 <p class="intro">Research that directly informs segmentation agents. Where a project has a card, its paper is linked there instead.</p>
 <div class="grid">
-      <article class="card" data-domains="Natural images">
+      <article class="card" data-domains="Natural images" data-decision="">
         <h3><a href="https://arxiv.org/abs/2512.24023">RSAgent</a> </h3>
         <p>Agentic multimodal LLM for text-guided segmentation that queries a segmentation toolbox, observes visual feedback and revises its spatial hypothesis over multiple turns; trained with cold-start SFT followed by agentic RL. No public code repository was found at verification time.</p>
         <div class="tags"><span class="tag">Natural images</span><span class="tag">Text</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Remote sensing">
+      <article class="card" data-domains="Remote sensing" data-decision="">
         <h3><a href="https://github.com/AIRS101/RSure-Agent">RSure-Agent</a> <a class="paper" href="https://arxiv.org/abs/2610.04836">paper</a></h3>
         <p>Remote-sensing agent that verifies tool observations before using them in later reasoning to reduce error propagation; the repository publishes the site, demo videos and paper, while the core tool-calling and verification code is still listed as unreleased.</p>
         <div class="tags"><span class="tag">Remote sensing</span><span class="tag">Text</span><span class="tag">2D</span></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="">
         <h3><a href="https://arxiv.org/abs/2410.08397">VoxelPrompt</a> </h3>
         <p>Vision-language agent for 3D medical images that emits executable instructions to a frozen segmentation network, adapting language prompts to volumetric tasks end to end. No public code repository was found at verification time.</p>
         <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">3D</span></div>
       </article>
-      <article class="card" data-domains="Medical">
+      <article class="card" data-domains="Medical" data-decision="">
         <h3><a href="https://github.com/Ztrura/SEER">SEER</a> <a class="paper" href="https://arxiv.org/abs/2603.08215">paper</a></h3>
         <p>Vision-language reasoning model for free-text 3D medical segmentation that grounds clinical language in image evidence and emits an executable target specification for a segmentation backbone; checkpoints, inference code and an evaluation split are released.</p>
         <div class="tags"><span class="tag">Medical</span><span class="tag">Text</span><span class="tag">3D</span></div>
@@ -375,7 +397,7 @@
 <section id="patterns">
 <h2>Patterns</h2>
 <ul class="plain">
-<li><strong>Where the decision happens.</strong> MedSegAgent selects a model before segmentation. MedSAM-Agent chooses the next prompt or stops. LORE uses the current mask and error residuals to request a correction.</li>
+<li><strong>Where the score comes from.</strong> The critic in ask-to-mask estimates quality. In LORE’s evaluation the policy receives Dice computed against a reference mask, so this evaluation assumes a label is available.</li>
 <li><strong>What the agent sees.</strong> nnInteractive Agent exposes 3D renders. ComfyUI Segmentation Agent shows numbered candidates. In ask-to-mask, a vision-language model critiques the generated mask.</li>
 <li><strong>What gets measured.</strong> MedSegAgent measures model selection, SegAgent evaluates mask overlap, and BIABench scores both the workflow and its result.</li>
 <li><strong>Coverage.</strong> Medical imaging accounts for six of the 13 agent entries and three of the ten tools. We have yet to verify an industrial inspection system with an inspectable tool loop.</li>
@@ -384,7 +406,7 @@
 <section id="maintenance">
 <h2>Maintenance</h2>
 <p class="intro">The list is kept by reading, not by running. For each candidate: discover through GitHub and the linked awesome lists; read the project's own README and, where the entry claims a loop, the source files that implement it; then record the entry in <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation/blob/main/data/resources.json">data/resources.json</a>. Nothing is cloned, installed or executed.</p>
-<p class="intro">Status and the last-checked date live in that JSON record rather than on every card, so the page stays readable; deprecated or paper-only entries say so in their description. The current snapshot was last checked on <strong>2026-11-05</strong>.</p>
+<p class="intro">Status and the last-checked date live in that JSON record rather than on every card, so the page stays readable; deprecated or paper-only entries say so in their description. The full list was reviewed on <strong>2026-11-05</strong>. We revisited the source code for all 13 agents on <strong>2026-12-14</strong>.</p>
 </section>
 </main>
 <footer>
@@ -399,6 +421,9 @@ const domain = document.getElementById('domain');
 const role = document.getElementById('role');
 const clear = document.getElementById('clear');
 const sections = document.querySelectorAll('.catalogue');
+const decisions = document.getElementById('decisions');
+const choices = decisions.querySelectorAll('button');
+let decision = '';
 const cards = Array.from(document.querySelectorAll('.card'), card => ({
   node: card,
   type: card.closest('section').id,
@@ -410,9 +435,15 @@ function update() {
   const query = input.value.trim().toLowerCase();
   const terms = query.split(/\s+/);
   let shown = 0;
+  for (const button of choices) {
+    button.setAttribute('aria-pressed', button.dataset.value === decision);
+  }
+  const selected = decisions.querySelector('[aria-pressed="true"]');
+  document.getElementById('selected').textContent = selected ? ' · ' + selected.getAttribute('aria-label') : '';
   for (const card of cards) {
     const match = (!role.value || role.value === card.type)
       && (!domain.value || card.domains.includes(domain.value))
+      && (!decision || card.node.dataset.decision === decision)
       && terms.every(term => card.text.includes(term));
     card.node.hidden = !match;
     if (match) shown++;
@@ -428,13 +459,32 @@ function update() {
 }
 
 clear.addEventListener('click', () => {
-  input.value = domain.value = role.value = '';
+  input.value = domain.value = role.value = decision = '';
   update();
   input.focus();
 });
 input.addEventListener('input', update);
 domain.addEventListener('change', update);
-role.addEventListener('change', update);
+role.addEventListener('change', () => {
+  decision = '';
+  update();
+});
+for (const button of choices) {
+  button.addEventListener('click', () => {
+    decision = decision === button.dataset.value ? '' : button.dataset.value;
+    role.value = 'agents';
+    update();
+  });
+}
+function revealDecisions() {
+  if (location.hash === '#decisions') decisions.open = true;
+}
+decisions.querySelector('.choices').hidden = false;
+window.addEventListener('hashchange', revealDecisions);
+document.querySelector('a[href="#decisions"]').addEventListener('click', () => {
+  decisions.open = true;
+});
+revealDecisions();
 document.querySelector('.filters').hidden = false;
 update();
 </script>

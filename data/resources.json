@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-11-05",
+  "updated": "2026-12-14",
   "verification_date": "2026-11-05",
   "method": "Read-only review of each project's README and, where noted, source files. No project was cloned, installed, or executed; no model weights were downloaded.",
   "entries": [
@@ -10,8 +10,8 @@
       "url": "https://github.com/Wayne2Wang/VASA",
       "repo": "Wayne2Wang/VASA",
       "category": "Agents & Applications",
-      "description_en": "Training-free vision-harnessing agent for open ad-hoc segmentation: a VLM coordinates SAM 3 through planning, mask editing, scrutiny and error recovery while keeping one working mask persistent, inspectable and editable, and each run saves a trace viewer plus the tool-call history.",
-      "description_zh": "免训练的视觉编排 Agent，用 VLM 协调 SAM 3 完成开放式即席分割：规划、掩码编辑、审视与错误恢复围绕一张可持续检查、可编辑的工作掩码展开，每次运行都保存 trace 查看器和工具调用历史。",
+      "description_en": "A vision-language model (VLM) replaces, adds or removes regions in a working mask using SAM 3 candidates. The updated overlay goes back into the conversation for the next decision. Each run saves the tool history for trace playback.",
+      "description_zh": "视觉语言模型（VLM）用 SAM 3 候选区域替换、补充或删减工作掩码。更新后的叠加图会回到对话中，供下一轮决策。每次运行都保留工具调用记录，供回放查看。",
       "tags": {
         "domain": [
           "Natural images"
@@ -24,14 +24,15 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/Wayne2Wang/VASA",
-        "https://github.com/Wayne2Wang/VASA/blob/main/src/engine/agent_core.py",
+        "https://github.com/Wayne2Wang/VASA/blob/7310a0b0c6a876ff39a272f2398caf0234fe289e/src/engine/agent_core.py#L865-L960",
         "https://arxiv.org/abs/2605.19410"
       ],
-      "notes": "Depends on SAM 3 weights that require Hugging Face access; README says the code is MIT except SAM 3-derived components."
+      "notes": "Depends on SAM 3 weights that require Hugging Face access; README says the code is MIT except SAM 3-derived components.",
+      "decision": "mask"
     },
     {
       "id": "medsam-agent",
@@ -39,8 +40,8 @@
       "url": "https://github.com/CUHK-AIM-Group/MedSAM-Agent",
       "repo": "CUHK-AIM-Group/MedSAM-Agent",
       "category": "Agents & Applications",
-      "description_en": "Qwen3-VL agent trained with multi-turn reinforcement learning to choose positive/negative points, boxes or an early stop for a medical segmenter (MedSAM2, SAM 2.1 or IMISNet), with single-image and batch inference scripts plus an RL training recipe.",
-      "description_zh": "用多轮强化学习训练的 Qwen3-VL Agent，为医学分割器（MedSAM2、SAM 2.1 或 IMISNet）选择正负点、边界框或提前停止，仓库提供单图与批量推理脚本以及 RL 训练配方。",
+      "description_en": "Qwen3-VL uses the previous mask to choose a positive or negative point, a box or an early stop. The repository includes inference scripts and a multi-turn RL recipe. Supported segmenters include MedSAM2, SAM 2.1 and IMISNet.",
+      "description_zh": "Qwen3-VL 根据上一轮掩码决定添加前景点、背景点、提示框或提前停止。仓库提供推理脚本和多轮强化学习训练方案。支持的分割器包括 MedSAM2、SAM 2.1 和 IMISNet。",
       "tags": {
         "domain": [
           "Medical"
@@ -54,14 +55,15 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
+      "verified": "2026-12-14",
       "verification": "docs+code",
       "evidence": [
         "https://github.com/CUHK-AIM-Group/MedSAM-Agent",
-        "https://github.com/CUHK-AIM-Group/MedSAM-Agent/blob/main/infer/unibiomed_inference_toolusing.py",
+        "https://github.com/CUHK-AIM-Group/MedSAM-Agent/blob/bfb43bece3527858ecde1468e8675cef9fabfac8/infer/unibiomed_inference_toolusing.py#L375-L452",
         "https://arxiv.org/abs/2602.03320"
       ],
-      "notes": "README TODO still lists the SFT/RL datasets and the trajectory-generation code as unreleased; no root LICENSE file was found, while the Hugging Face model card is Apache-2.0."
+      "notes": "README TODO still lists the SFT/RL datasets and the trajectory-generation code as unreleased; no root LICENSE file was found, while the Hugging Face model card is Apache-2.0.",
+      "decision": "prompt"
     },
     {
       "id": "medsegagent",
@@ -69,8 +71,8 @@
       "url": "https://github.com/uni-medical/MedSegAgent",
       "repo": "uni-medical/MedSegAgent",
       "category": "Agents & Applications",
-      "description_en": "Multi-agent AutoGen pipeline that maps a free-text medical segmentation request to dataset-specific nnU-Net models and label IDs through coarse-to-fine query filtering; a TotalSegAgent branch adds a runnable CT/MR segmentation service and web viewer.",
-      "description_zh": "基于 AutoGen 的多智能体流水线，用由粗到细的查询过滤把自由文本的医学分割请求映射到具体数据集的 nnU-Net 模型与标签 ID；TotalSegAgent 分支另外提供可运行的 CT/MR 分割服务与网页查看器。",
+      "description_en": "MedSegAgent narrows a request to a dataset, an nnU-Net model and label IDs. Its routing evaluation scores dataset selection. The TotalSegAgent branch also runs CT/MR segmentation.",
+      "description_zh": "MedSegAgent 根据请求逐步选定数据集、nnU-Net 模型和标签 ID。路由评测统计数据集命中率，TotalSegAgent 分支还可执行 CT/MR 分割。",
       "tags": {
         "domain": [
           "Medical"
@@ -83,14 +85,15 @@
         ]
       },
       "status": "Active",
-      "verified": "2026-11-05",
+      "verified": "2026-12-14",
       "verification": "docs+code",
       "evidence": [
         "https://github.com/uni-medical/MedSegAgent",
-        "https://github.com/uni-medical/MedSegAgent/blob/main/agents/c2f_tree_search.py",
-        "https://github.com/uni-medical/MedSegAgent/blob/main/evaluate.py"
+        "https://github.com/uni-medical/MedSegAgent/blob/08dfcf3bffd45a8594d8fc06cc1b3af903fe93d8/agents/c2f_tree_search.py#L461-L480",
+        "https://github.com/uni-medical/MedSegAgent/blob/08dfcf3bffd45a8594d8fc06cc1b3af903fe93d8/evaluate.py"
       ],
-      "notes": "The agent selects models and labels rather than performing segmentation itself; evaluation script reports dataset hit rate, not Dice."
+      "notes": "The agent selects models and labels rather than performing segmentation itself; evaluation script reports dataset hit rate, not Dice.",
+      "decision": "tool"
     },
     {
       "id": "segagent",
@@ -98,8 +101,8 @@
       "url": "https://github.com/aim-uofa/SegAgent",
       "repo": "aim-uofa/SegAgent",
       "category": "Agents & Applications",
-      "description_en": "MLLM trained to imitate human annotator trajectories: it issues a sequence of interactions to an interactive segmentor to build and refine a mask over several steps, and the weights, inference code and HLMAT trajectory dataset are released.",
-      "description_zh": "模仿人类标注轨迹训练的 MLLM：它向交互式分割器发出一系列交互动作，用多步构建并修整掩码；模型权重、推理代码与 HLMAT 轨迹数据集均已发布。",
+      "description_en": "A model trained on annotator trajectories reads the previous mask and proposes a click for SimpleClick. The release includes inference code, weights and HLMAT trajectories.",
+      "description_zh": "模型模仿人工标注轨迹，根据上一轮掩码为 SimpleClick 选择下一个点击位置。项目提供推理代码、权重和 HLMAT 轨迹数据。",
       "tags": {
         "domain": [
           "Natural images"
@@ -113,14 +116,16 @@
         ]
       },
       "status": "Maintained",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/aim-uofa/SegAgent",
-        "https://github.com/aim-uofa/SegAgent/blob/main/evaltools/run_eval.sh",
+        "https://github.com/aim-uofa/SegAgent/blob/21eca0a76a800440f3e4d8a8300b65f59f8dc782/evaltools/refcocog_eval.py#L503-L606",
+        "https://github.com/aim-uofa/SegAgent/blob/21eca0a76a800440f3e4d8a8300b65f59f8dc782/evaltools/run_eval.sh",
         "https://arxiv.org/abs/2503.08625"
       ],
-      "notes": "Inference is wired to SimpleClick as the interactive segmentor; README states a 2-clause BSD licence for academic use while GitHub reports MIT."
+      "notes": "Inference is wired to SimpleClick as the interactive segmentor; README states a 2-clause BSD licence for academic use while GitHub reports MIT.",
+      "decision": "prompt"
     },
     {
       "id": "voxelsage",
@@ -128,8 +133,8 @@
       "url": "https://github.com/ZJUMAI/VoxelSage",
       "repo": "ZJUMAI/VoxelSage",
       "category": "Agents & Applications",
-      "description_en": "Self-hosted abdominal CT workspace where a natural-language agent drives imaging skills — segmentation through VISTA3D or TotalSegmentator, quantitative measurements, key-slice selection and interactive 3D reconstruction — behind a web UI and a documented Skills API.",
-      "description_zh": "自托管的腹部 CT 工作台：自然语言 Agent 通过技能接口驱动分割（VISTA3D 或 TotalSegmentator）、定量测量、关键层面选择与交互式 3D 重建，并提供 Web 界面与 Skills API。",
+      "description_en": "A language agent calls abdominal CT skills and analyses failed calls. The workspace supports VISTA3D or TotalSegmentator, measurements, 3D reconstruction and an interactive mask editor.",
+      "description_zh": "语言 Agent 调用腹部 CT 分析技能并分析调用失败的原因。工作台支持 VISTA3D 或 TotalSegmentator、测量、三维重建和交互式掩码编辑。",
       "tags": {
         "domain": [
           "Medical"
@@ -143,13 +148,16 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/ZJUMAI/VoxelSage",
+        "https://github.com/ZJUMAI/VoxelSage/blob/f559cb54409a4c2a8ef7b4ef24e25b174f43a299/Port_A/core/server.py#L1787-L1830",
+        "https://github.com/ZJUMAI/VoxelSage/blob/f559cb54409a4c2a8ef7b4ef24e25b174f43a299/Port_B/skills/builtin/segmentation_modification/main.py",
         "https://arxiv.org/abs/2609.37648"
       ],
-      "notes": "README explicitly says it is experimental research software and not a medical device."
+      "notes": "README explicitly says it is experimental research software and not a medical device.",
+      "decision": "tool"
     },
     {
       "id": "gencellagent",
@@ -157,8 +165,8 @@
       "url": "https://github.com/yuxi120407/GenCELLAgent",
       "repo": "yuxi120407/GenCELLAgent",
       "category": "Agents & Applications",
-      "description_en": "Training-free multi-agent system for cellular microscopy that routes each image to specialist or generalist segmenters (Cellpose, µSAM, ERNet, MitoNet, LISA, SegGPT) in a plan–execute–evaluate loop, with VLM-based quality scoring, human corrections and remembered configurations.",
-      "description_zh": "面向细胞显微图像的免训练多智能体系统：按图像在 Cellpose、µSAM、ERNet、MitoNet、LISA、SegGPT 等专用或通用分割器之间路由，采用 plan–execute–evaluate 循环，并带 VLM 质量评分、人工修正与配置记忆。",
+      "description_en": "GenCellAgent routes microscopy images to specialist segmenters. In its organelle feedback script, a visual critic reviews the result and guides the next set of SAM 3 prompts. Its cell workflows also support human corrections.",
+      "description_zh": "GenCellAgent 为显微图像选择分割器。在细胞器反馈脚本中，视觉评审模型检查结果，指导下一轮 SAM 3 提示的生成。细胞分割流程也支持人工修正。",
       "tags": {
         "domain": [
           "Microscopy"
@@ -172,12 +180,16 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
-        "https://github.com/yuxi120407/GenCELLAgent"
+        "https://github.com/yuxi120407/GenCELLAgent",
+        "https://github.com/yuxi120407/GenCELLAgent/blob/c71f69d9a50c9d925b37806e1032940e62a32c2b/Scenario_Automatic/test_all_feedback.py#L867-L940",
+        "https://github.com/yuxi120407/GenCELLAgent/blob/c71f69d9a50c9d925b37806e1032940e62a32c2b/batch_segment.py",
+        "https://github.com/yuxi120407/GenCELLAgent/blob/c71f69d9a50c9d925b37806e1032940e62a32c2b/GUI_demo.py"
       ],
-      "notes": "Performance figures in the README are the authors' reported numbers and were not reproduced here."
+      "notes": "The reviewed prompt loop is in Scenario_Automatic/test_all_feedback.py. The batch CLI defaults to one iteration and imports a different module for multiple iterations. That import path was not found in the reviewed tree.",
+      "decision": "prompt"
     },
     {
       "id": "ask-to-mask",
@@ -185,8 +197,8 @@
       "url": "https://github.com/janelia-cellmap/ask-to-mask",
       "repo": "janelia-cellmap/ask-to-mask",
       "category": "Agents & Applications",
-      "description_en": "Electron-microscopy organelle segmentation with an agentic refinement loop: a vision-language model writes the prompt, a generator draws the mask, and a VLM critic drives further iterations; SAM 3 point prompts and majority voting over orthogonal planes produce 3D masks.",
-      "description_zh": "电子显微镜细胞器分割，带 Agent 式精修闭环：视觉语言模型写提示词、生成器出掩码、VLM 评审再迭代；配合 SAM 3 点提示与正交平面多数投票得到 3D 掩码。",
+      "description_en": "A vision-language critic scores a generated organelle mask. The loop can accept it, rewrite the prompt or adjust points. The critic score is an estimate of quality. For 3D, SAM 3 predictions from orthogonal planes vote on the mask.",
+      "description_zh": "视觉语言模型评审细胞器掩码后，系统可以接受结果、重写提示或调整提示点。评审分数是模型对质量的估计。三维掩码由 SAM 3 在相互垂直的切面上预测后投票生成。",
       "tags": {
         "domain": [
           "Microscopy"
@@ -201,12 +213,14 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
-        "https://github.com/janelia-cellmap/ask-to-mask"
+        "https://github.com/janelia-cellmap/ask-to-mask",
+        "https://github.com/janelia-cellmap/ask-to-mask/blob/48210848d7857b736070741e6919f775638fd25f/src/ask_to_mask/agents/loop.py#L308-L344"
       ],
-      "notes": "The README distinguishes the critic's self-estimated score from any ground-truth accuracy."
+      "notes": "The README distinguishes the critic's self-estimated score from any ground-truth accuracy.",
+      "decision": "prompt"
     },
     {
       "id": "farmseeker",
@@ -214,8 +228,8 @@
       "url": "https://github.com/WithoutOcean/FarmSeeker",
       "repo": "WithoutOcean/FarmSeeker",
       "category": "Agents & Applications",
-      "description_en": "Remote-sensing farmland segmentation agent that detects ambiguous regions, retrieves extra spatio-temporal imagery, reasons across dates and refines the mask with SAM 2.1; the accompanying GSFS-Bench is described as a global-scale farmland segmentation benchmark that supports reasoning–querying.",
-      "description_zh": "遥感耕地分割 Agent：先找出含糊区域，再检索额外的时空影像、跨时相推理，并用 SAM 2.1 精修掩码；配套的 GSFS-Bench 被描述为支持“推理—查询”的全球尺度耕地分割基准。",
+      "description_en": "FarmSeeker inspects a farmland overlay and retrieves other views or dates for ambiguous regions. The answer determines whether to add or subtract a SAM 2.1 region. The project also describes GSFS-Bench for farmland segmentation.",
+      "description_zh": "FarmSeeker 检查农田掩码叠加图，为歧义区域检索其他视野或日期的影像，再根据判断添加或删去 SAM 2.1 分割出的区域。项目还介绍了农田分割基准 GSFS-Bench。",
       "tags": {
         "domain": [
           "Remote sensing"
@@ -229,13 +243,15 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/WithoutOcean/FarmSeeker",
-        "https://github.com/WithoutOcean/FarmSeeker/blob/main/FarmSeeker/module/FarmSeeker_Retrieve_reason_offline.py"
+        "https://github.com/WithoutOcean/FarmSeeker/blob/0ab2ba620fb0c318def90ef8414b0c0b5d0178d0/FarmSeeker/module/FarmSeeker_Retrieve_reason_offline.py#L209-L234",
+        "https://github.com/WithoutOcean/FarmSeeker/blob/0ab2ba620fb0c318def90ef8414b0c0b5d0178d0/FarmSeeker/module/FarmSeeker_interface_offline.py"
       ],
-      "notes": "README says the dataset will be released upon acceptance; no licence file and no published weights were found."
+      "notes": "README says the dataset will be released upon acceptance; no licence file and no published weights were found.",
+      "decision": "mask"
     },
     {
       "id": "refer-agent",
@@ -243,8 +259,8 @@
       "url": "https://github.com/iSEE-Laboratory/Refer-Agent",
       "repo": "iSEE-Laboratory/Refer-Agent",
       "category": "Agents & Applications",
-      "description_en": "Collaborative multi-agent system for referring video object segmentation, where reasoning and reflection stages build and check the target description before SAM 2 propagates masks through the video.",
-      "description_zh": "指代视频目标分割的协作式多智能体系统：推理与反思阶段先构建并校验目标描述，再由 SAM 2 在视频中传播掩码。",
+      "description_en": "Refer-Agent checks candidate boxes on key frames and uses failed visual checks to rewrite the target description before SAM 2 propagates masks through the video.",
+      "description_zh": "Refer-Agent 在关键帧上检查候选框，根据未通过的视觉检查修订目标描述，再用 SAM 2 沿视频帧传播掩码。",
       "tags": {
         "domain": [
           "Video"
@@ -257,13 +273,15 @@
         ]
       },
       "status": "Active",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/iSEE-Laboratory/Refer-Agent",
+        "https://github.com/iSEE-Laboratory/Refer-Agent/blob/2df842c251b26213963e97408204a0969bcf6d1b/eval/Ovis_infer_refytb.py#L1279-L1355",
         "https://arxiv.org/abs/2602.03595"
       ],
-      "notes": "Requires a separate SAM 2 installation for mask propagation."
+      "notes": "Requires a separate SAM 2 installation for mask propagation.",
+      "decision": "target"
     },
     {
       "id": "agentic-sam",
@@ -271,8 +289,8 @@
       "url": "https://github.com/mdialameh/Agentic-SAM",
       "repo": "mdialameh/Agentic-SAM",
       "category": "Agents & Applications",
-      "description_en": "Local ultrasound assistant that uses LangGraph tool orchestration over SAM 3, Medical-SAM3 and MedSAM2 to segment a PTMC bounding box, track it frame by frame through RFA video and post live tracking notes.",
-      "description_zh": "本地超声助手：用 LangGraph 编排 SAM 3、Medical-SAM3 与 MedSAM2，按用户框分割 PTMC、在 RFA 视频中逐帧跟踪，并实时给出跟踪状态说明。",
+      "description_en": "LangGraph coordinates SAM 3, Medical-SAM3 and MedSAM2 for ultrasound. The model receives tool results including boxes, scores and a reference to the cached masks. The project also includes frame-by-frame RFA video tracking with live notes.",
+      "description_zh": "LangGraph 编排 SAM 3、Medical-SAM3 和 MedSAM2 处理超声图像。工具向模型返回边界框、得分和缓存掩码的引用。还提供 RFA 视频的逐帧跟踪与实时记录。",
       "tags": {
         "domain": [
           "Medical"
@@ -286,13 +304,15 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/mdialameh/Agentic-SAM",
-        "https://github.com/mdialameh/Agentic-SAM/tree/main/agent_api"
+        "https://github.com/mdialameh/Agentic-SAM/blob/9588b5ced4447d0e5983daf240261407e96d3b7b/agent_api/tools.py#L242-L268",
+        "https://github.com/mdialameh/Agentic-SAM/blob/9588b5ced4447d0e5983daf240261407e96d3b7b/agent_api/graph.py"
       ],
-      "notes": "Local research prototype; the README links a demo video and a sample checkpoint path rather than published weights."
+      "notes": "Local research prototype; the README links a demo video and a sample checkpoint path rather than published weights.",
+      "decision": "tool"
     },
     {
       "id": "mmedagent",
@@ -300,8 +320,8 @@
       "url": "https://github.com/Wangyixinxin/MMedAgent",
       "repo": "Wangyixinxin/MMedAgent",
       "category": "Agents & Applications",
-      "description_en": "Multimodal medical agent trained to select and call specialist tools, including MedSAM for box-prompted segmentation and Grounding DINO plus MedSAM for text-prompted segmentation, across modalities that include MRI, CT, X-ray, histology and gross pathology.",
-      "description_zh": "多模态医学 Agent，经训练学会选择并调用专用工具，包括 MedSAM 的框提示分割与 Grounding DINO + MedSAM 的文本提示分割，覆盖 MRI、CT、X 光、组织学与大体病理等模态。",
+      "description_en": "MMedAgent chooses a specialist tool for each request. Its segmentation options include MedSAM for a box and Grounding DINO with MedSAM for a text description.",
+      "description_zh": "MMedAgent 根据请求选择专用工具。分割时，框提示可调用 MedSAM，文本描述可调用 Grounding DINO 和 MedSAM。",
       "tags": {
         "domain": [
           "Medical"
@@ -315,13 +335,16 @@
         ]
       },
       "status": "Maintained",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/Wangyixinxin/MMedAgent",
+        "https://github.com/Wangyixinxin/MMedAgent/blob/d5ae05c4d4351253d6c464a704dcb71caa461acb/llava/serve/gradio_web_server_mmedagent.py#L476-L518",
+        "https://github.com/Wangyixinxin/MMedAgent/blob/d5ae05c4d4351253d6c464a704dcb71caa461acb/serve/grounded_medsam_worker.py",
         "https://aclanthology.org/2024.findings-emnlp.510/"
       ],
-      "notes": "Segmentation is one of several tool families; the demo link in the README is a temporary Gradio share URL."
+      "notes": "Segmentation is one of several tool families; the demo link in the README is a temporary Gradio share URL.",
+      "decision": "tool"
     },
     {
       "id": "change-agent",
@@ -329,8 +352,8 @@
       "url": "https://github.com/Chen-Yang-Liu/Change-Agent",
       "repo": "Chen-Yang-Liu/Change-Agent",
       "category": "Agents & Applications",
-      "description_en": "LLM agent built on Lagent for bi-temporal remote-sensing images: it runs a multi-level change interpretation model to obtain change masks and descriptions, then answers follow-up questions about the changes.",
-      "description_zh": "基于 Lagent 的双时相遥感 LLM Agent：调用多层级变化解译模型得到变化掩码与描述，再就变化回答后续问题。",
+      "description_en": "A language agent calls a change interpreter on images from two dates. The resulting mask can feed object counts and follow-up answers. The reviewed path shows no mask revision.",
+      "description_zh": "语言 Agent 调用变化解译工具处理双时相影像，所得掩码可用于目标计数和后续问答。所查流程中未见掩码修正步骤。",
       "tags": {
         "domain": [
           "Remote sensing"
@@ -343,13 +366,16 @@
         ]
       },
       "status": "Maintained",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
         "https://github.com/Chen-Yang-Liu/Change-Agent",
+        "https://github.com/Chen-Yang-Liu/Change-Agent/blob/68cbaa7f388b36e4fc10872f7a2911482d26ae5b/lagent-main/lagent/actions/image_change_interpreter.py#L84-L128",
+        "https://github.com/Chen-Yang-Liu/Change-Agent/blob/68cbaa7f388b36e4fc10872f7a2911482d26ae5b/Multi_change/web_demo.py",
         "https://ieeexplore.ieee.org/document/10591792"
       ],
-      "notes": "The agent layer is an LLM tool router over a fixed change-interpretation model; it does not inspect masks and retry, so it is a weaker fit for the agentic criterion than the entries above."
+      "notes": "The agent layer is an LLM tool router over a fixed change-interpretation model; it does not inspect masks and retry, so it is a weaker fit for the agentic criterion than the entries above.",
+      "decision": "tool"
     },
     {
       "id": "lore",
@@ -357,8 +383,8 @@
       "url": "https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-",
       "repo": "nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-",
       "category": "Agents & Applications",
-      "description_en": "Interactive agentic framework for 3D tumor segmentation: a policy observes the current mask, error residuals and shape descriptors, chooses which correction to request (click, box, scribble) and decides when to stop; the agent code is released, datasets and weights are not.",
-      "description_zh": "面向 3D 肿瘤分割的交互式 Agent 框架：策略网络观察当前掩码、误差残差与几何描述，决定请求哪种修正（点击、框、涂鸦）以及何时停止；已发布 Agent 代码，未发布数据与权重。",
+      "description_en": "LORE requests a click, box or scribble, or stops. In the released evaluation, its policy uses Dice computed against a reference mask alongside error and shape cues. The release provides agent code, with weights and datasets supplied separately by users.",
+      "description_zh": "LORE 决定请求点击、框、涂鸦还是停止。公开评测脚本中的策略会使用参考掩码算出的 Dice 分数，以及误差和形状信息。项目提供 Agent 代码，权重和数据集需用户自行准备。",
       "tags": {
         "domain": [
           "Medical"
@@ -371,12 +397,16 @@
         ]
       },
       "status": "Early",
-      "verified": "2026-11-05",
-      "verification": "docs only",
+      "verified": "2026-12-14",
+      "verification": "docs+code",
       "evidence": [
-        "https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-"
+        "https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-",
+        "https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-/blob/4f31f7c7e9afced811acd2bf487dc5af22ddb83f/src-agentic/test.py#L1019-L1050",
+        "https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-/blob/4f31f7c7e9afced811acd2bf487dc5af22ddb83f/src-agentic/models/policy.py",
+        "https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-/blob/4f31f7c7e9afced811acd2bf487dc5af22ddb83f/src-agentic/processor/trainer.py"
       ],
-      "notes": "MICCAI 2026 CLiMeM workshop paper; runs on a frozen 3D SAM backbone and needs SAM ViT-B weights supplied by the user."
+      "notes": "The released evaluation feeds reference-derived Dice to the action policy. Interpreting that policy with no reference mask would require separate evidence.",
+      "decision": "prompt"
     },
     {
       "id": "visionagent",

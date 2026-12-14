@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="960" height="480" viewBox="0 0 960 480" role="img" aria-labelledby="title desc">
+  <title id="title">Four decisions in agentic segmentation</title>
+  <desc id="desc">MedSegAgent selects a model, Refer-Agent checks which object is intended, MedSAM-Agent adjusts prompts and VASA edits a working mask. The diagrams illustrate each decision.</desc>
+  <!-- Each filter on the site can also display its own quadrant. -->
+  <view id="tool" viewBox="0 0 480 240"/>
+  <view id="target" viewBox="480 0 480 240"/>
+  <view id="prompt" viewBox="0 240 480 240"/>
+  <view id="mask" viewBox="480 240 480 240"/>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1.1" fill="#6691a3" opacity=".3"/>
+    </pattern>
+    <g id="plate">
+      <rect x="5" y="5" width="470" height="230" rx="16" fill="#0c2030"/>
+      <rect x="5" y="5" width="470" height="230" rx="16" fill="url(#dots)"/>
+    </g>
+    <g id="wing">
+      <path d="M1 1Q19-33 55-38Q64-36 47-6L35 3C49 16 31 44 14 36Q6 33 1 1Z" stroke-linejoin="round" stroke-width="3"/>
+      <path d="M3 3Q30-22 52-31M2 3L35 2M3 3L26 32M22-10L35-32M22-9L50-17M16 20L36 14" fill="none" stroke="#0c2030" opacity=".6" stroke-width="2.8"/>
+    </g>
+    <g id="butterfly">
+      <use xlink:href="#wing"/><use xlink:href="#wing" transform="scale(-1 1)"/>
+      <path d="M0-7V24M0-7Q0-17-9-24M0-7Q0-17 9-24" fill="none" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path id="arrow" d="M-21 0H21M10-11L21 0L10 11" fill="none" stroke="#a7c4ce" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="point">
+      <circle r="16" fill="#f8faf7" stroke="#0c2030" stroke-width="3"/>
+      <path d="M-7 0H7M0-7V7" fill="none" stroke="#0c2030" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle" fill="#f8faf7" font-size="34" font-weight="600">
+    <g>
+      <use xlink:href="#plate"/>
+      <g transform="translate(240 79)">
+        <path d="M-70 0H-16Q0 0 0 16V21Q0 37 16 37H74" fill="none" stroke="#7190a4" stroke-width="3" stroke-dasharray="6 6"/>
+        <path d="M-70 0H-16Q0 0 0-16V-21Q0-37 16-37H74" fill="none" stroke="#66e2cd" stroke-width="5"/>
+        <path d="M-133-26H-79Q-68-26-68-15V15Q-68 26-79 26H-107L-124 37V26H-133Q-144 26-144 15V-15Q-144-26-133-26Z" fill="#ffaf4d"/>
+        <path d="M-127-7H-85M-127 7H-102" stroke="#0c2030" stroke-width="5" stroke-linecap="round"/>
+        <rect x="73" y="-59" width="75" height="44" rx="10" fill="#66e2cd"/>
+        <path d="M97-37L106-28L124-46" fill="none" stroke="#0c2030" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="73" y="15" width="75" height="44" rx="10" fill="#183548" stroke="#7190a4" stroke-width="3"/>
+      </g>
+      <text x="240" y="175">Choose a tool</text>
+      <text x="240" y="211" font-size="25" font-weight="400" fill="#a8c7d3">MedSegAgent</text>
+    </g>
+    <g transform="translate(480)">
+      <use xlink:href="#plate"/>
+      <g transform="translate(240 80)" fill="#587586" stroke="#89a7b4">
+        <use xlink:href="#butterfly" transform="translate(-115 10) rotate(-22) scale(.76)"/>
+        <use xlink:href="#butterfly" transform="translate(115 -9) rotate(19) scale(.73)"/>
+        <use xlink:href="#butterfly" fill="#ffad46" stroke="#ffe3a8" transform="rotate(-8) scale(.86)"/>
+        <path d="M-60-31V-50H-40M40-50H60V-31M60 31V50H40M-40 50H-60V31" stroke="#66e2cd" stroke-width="5" fill="none"/>
+      </g>
+      <text x="240" y="175">Identify the target</text>
+      <text x="240" y="211" font-size="25" font-weight="400" fill="#a8c7d3">Refer-Agent</text>
+    </g>
+    <g transform="translate(0 240)">
+      <use xlink:href="#plate"/>
+      <g transform="translate(240 79)">
+        <g fill="#ffad46" stroke="#ffe3a8">
+          <use xlink:href="#butterfly" x="-100"/><use xlink:href="#butterfly" x="100"/>
+        </g>
+        <use xlink:href="#point" x="-127" y="-15"/>
+        <use xlink:href="#arrow"/>
+        <use xlink:href="#point" x="73" y="-15"/>
+        <use xlink:href="#point" x="122" y="18"/>
+      </g>
+      <text x="240" y="175">Revise the prompt</text>
+      <text x="240" y="211" font-size="25" font-weight="400" fill="#a8c7d3">MedSAM-Agent</text>
+    </g>
+    <g transform="translate(480 240)">
+      <use xlink:href="#plate"/>
+      <g transform="translate(240 79)" fill="#62d7c3" stroke="#a5ffea">
+        <use xlink:href="#wing" transform="translate(-146) scale(-1 1)"/>
+        <use xlink:href="#wing" x="-58" fill="#ffad46" stroke="#ffe3a8"/>
+        <path d="M-113 0H-91M-102-11V11" stroke="#e9faf7" stroke-width="4.5" stroke-linecap="round"/>
+        <use xlink:href="#arrow" x="42"/>
+        <use xlink:href="#butterfly" x="146"/>
+      </g>
+      <text x="240" y="175">Edit the mask</text>
+      <text x="240" y="211" font-size="25" font-weight="400" fill="#a8c7d3">VASA</text>
+    </g>
+  </g>
+</svg>

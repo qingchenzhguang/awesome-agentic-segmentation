@@ -57,11 +57,18 @@ SECTIONS = [
     ),
 ]
 
+DECISIONS = {
+    "tool": "Choose a tool",
+    "target": "Identify the target",
+    "prompt": "Revise the prompt",
+    "mask": "Edit the mask",
+}
+
 PATTERNS = [
     (
-        "Where the decision happens.",
-        "MedSegAgent selects a model before segmentation. MedSAM-Agent chooses the next prompt or stops. "
-        "LORE uses the current mask and error residuals to request a correction.",
+        "Where the score comes from.",
+        "The critic in ask-to-mask estimates quality. In LORE’s evaluation the policy receives Dice "
+        "computed against a reference mask, so this evaluation assumes a label is available.",
     ),
     (
         "What the agent sees.",
@@ -105,10 +112,18 @@ def card(entry: dict) -> str:
     link = paper_link(entry)
     paper = f'<a class="paper" href="{esc(link)}">paper</a>' if link else ""
     domains = "|".join(entry["tags"]["domain"])
-    return f"""      <article class="card" data-domains="{esc(domains)}">
+    decision = entry.get("decision", "")
+    source = ""
+    if decision:
+        url = next(url for url in entry["evidence"] if "#L" in url)
+        source = (
+            f'<a class="source" href="{esc(url)}" aria-label="{esc(entry["name"])}: '
+            f'{DECISIONS[decision]} in source code">{decision.title()} · source ↗</a>'
+        )
+    return f"""      <article class="card" data-domains="{esc(domains)}" data-decision="{esc(decision)}">
         <h3><a href="{esc(entry['url'])}">{esc(entry['name'])}</a> {paper}</h3>
         <p>{esc(entry['description_en'])}</p>
-        <div class="tags">{tags(entry)}</div>
+        <div class="tags">{tags(entry)}{source}</div>
       </article>
 """
 
@@ -205,12 +220,22 @@ def build() -> str:
   ul.plain { padding-left: 20px }
   ul.plain li { margin-bottom: 10px }
   footer { border-top: 1px solid var(--line); padding: 28px 0 42px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere }
+  .source { font-size: 14px; margin-left: auto }
+  #decisions { margin-top: 14px; scroll-margin-top: 16px }
+  #decisions summary { cursor: pointer; color: var(--accent); font-weight: 600; width: fit-content }
+  #decisions .intro { font-size: 14px; margin-bottom: 12px }
+  .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+  .choices button { border-radius: 10px; min-width: 0; overflow: hidden; background: #0c2030 }
+  .choices img { display: block; width: 100%; height: auto }
+  .choices button:hover { outline: 2px solid var(--accent); outline-offset: 2px }
+  .choices button[aria-pressed="true"] { outline: 4px solid var(--accent); outline-offset: 2px }
   [hidden] { display: none }
   @media (max-width: 720px) {
     .wrap { padding: 0 16px }
     header { padding: 22px 0 16px; justify-content: center; text-align: center }
     nav { gap: 14px; font-size: 14px }
     figcaption { font-size: 14px; text-wrap: pretty }
+    .choices { grid-template-columns: 1fr 1fr }
     .filters { grid-template-columns: 1fr 1fr; gap: 8px }
     input { grid-column: 1 / -1 }
     select { padding: 11px 6px; font-size: 14px }
@@ -225,6 +250,7 @@ def build() -> str:
   <h1>Awesome Agentic Segmentation</h1>
   <nav aria-label="Main">
     <a href="#browse">Browse</a>
+    <a href="#decisions">Decisions</a>
     <a href="#patterns">Patterns</a>
     <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation">GitHub</a>
     <a lang="zh-CN" href="https://github.com/qingchenzhguang/awesome-agentic-segmentation/blob/main/README.zh-CN.md">中文</a>
@@ -263,6 +289,21 @@ def build() -> str:
     parts.append(
         """    </select>
   </div>
+  <details id="decisions">
+    <summary>Agent decisions<span id="selected"></span></summary>
+    <p class="intro">Choose a decision to see matching agents. Each project shows one example from its source code.</p>
+    <noscript><img class="hero" src="assets/decisions.svg" alt="Tool selection, target identification, prompt revisions and mask edits"></noscript>
+    <div class="choices" hidden>
+"""
+    )
+    for key, label in DECISIONS.items():
+        parts.append(
+            f'      <button type="button" data-value="{key}" aria-pressed="false" aria-label="{label}">'
+            f'<img src="assets/decisions.svg#{key}" alt="" width="480" height="240"></button>\n'
+        )
+    parts.append(
+        """    </div>
+  </details>
   <p id="empty" hidden>No matching entries. Try a different term or clear the filters.</p>
 </section>
 """
@@ -310,7 +351,7 @@ def build() -> str:
         """<section id="maintenance">
 <h2>Maintenance</h2>
 <p class="intro">The list is kept by reading, not by running. For each candidate: discover through GitHub and the linked awesome lists; read the project's own README and, where the entry claims a loop, the source files that implement it; then record the entry in <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation/blob/main/data/resources.json">data/resources.json</a>. Nothing is cloned, installed or executed.</p>
-<p class="intro">Status and the last-checked date live in that JSON record rather than on every card, so the page stays readable; deprecated or paper-only entries say so in their description. The current snapshot was last checked on <strong>2026-11-05</strong>.</p>
+<p class="intro">Status and the last-checked date live in that JSON record rather than on every card, so the page stays readable; deprecated or paper-only entries say so in their description. The full list was reviewed on <strong>2026-11-05</strong>. We revisited the source code for all 13 agents on <strong>2026-12-14</strong>.</p>
 </section>
 """
     )
@@ -329,6 +370,9 @@ const domain = document.getElementById('domain');
 const role = document.getElementById('role');
 const clear = document.getElementById('clear');
 const sections = document.querySelectorAll('.catalogue');
+const decisions = document.getElementById('decisions');
+const choices = decisions.querySelectorAll('button');
+let decision = '';
 const cards = Array.from(document.querySelectorAll('.card'), card => ({
   node: card,
   type: card.closest('section').id,
@@ -340,9 +384,15 @@ function update() {
   const query = input.value.trim().toLowerCase();
   const terms = query.split(/\\s+/);
   let shown = 0;
+  for (const button of choices) {
+    button.setAttribute('aria-pressed', button.dataset.value === decision);
+  }
+  const selected = decisions.querySelector('[aria-pressed="true"]');
+  document.getElementById('selected').textContent = selected ? ' · ' + selected.getAttribute('aria-label') : '';
   for (const card of cards) {
     const match = (!role.value || role.value === card.type)
       && (!domain.value || card.domains.includes(domain.value))
+      && (!decision || card.node.dataset.decision === decision)
       && terms.every(term => card.text.includes(term));
     card.node.hidden = !match;
     if (match) shown++;
@@ -358,13 +408,32 @@ function update() {
 }
 
 clear.addEventListener('click', () => {
-  input.value = domain.value = role.value = '';
+  input.value = domain.value = role.value = decision = '';
   update();
   input.focus();
 });
 input.addEventListener('input', update);
 domain.addEventListener('change', update);
-role.addEventListener('change', update);
+role.addEventListener('change', () => {
+  decision = '';
+  update();
+});
+for (const button of choices) {
+  button.addEventListener('click', () => {
+    decision = decision === button.dataset.value ? '' : button.dataset.value;
+    role.value = 'agents';
+    update();
+  });
+}
+function revealDecisions() {
+  if (location.hash === '#decisions') decisions.open = true;
+}
+decisions.querySelector('.choices').hidden = false;
+window.addEventListener('hashchange', revealDecisions);
+document.querySelector('a[href="#decisions"]').addEventListener('click', () => {
+  decisions.open = true;
+});
+revealDecisions();
 document.querySelector('.filters').hidden = false;
 update();
 </script>

@@ -60,10 +60,16 @@ If a category has no qualifying entry, it is omitted rather than shipped as an e
 Every entry is one row of a section table:
 
 ```markdown
-| Project | What it provides | Scope |
-| :--- | :--- | :--- |
-| **[Name](https://canonical/link)** · [paper](https://…) | One or two sentences on what it actually provides, which task it solves, what is distinctive. | `Domain` · `Prompt` · `2D` |
+| Project | What it provides |
+| :--- | :--- |
+| **[Name](https://canonical/link)** · [paper](https://…) | One or two sentences on what it actually provides, which task it solves, what is distinctive.<br>`Domain` · `Prompt` · `2D` |
 ```
+
+For Agents & Applications, select one decision visible in the source code. Store its target
+(`tool`, `target`, `prompt` or `mask`) in `decision` and include a GitHub commit permalink with a
+line range in `evidence`. Link the same range below the project name in both READMEs, for example
+`<br>[Mask ↗](https://github.com/owner/repo/blob/COMMIT/file.py#L10-L30)`. Record other relevant
+files as additional evidence links without line ranges.
 
 Rules:
 

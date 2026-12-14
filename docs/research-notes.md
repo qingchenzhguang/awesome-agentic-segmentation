@@ -93,6 +93,29 @@ recorded traces so readers can inspect actual decisions. Both READMEs now put ta
 index before the taxonomy. The website lets readers combine an imaging domain, a role and search
 terms. These presentation changes use the existing 33 entries and their recorded evidence dates.
 
+### Decision map and source review, 2026-12-14
+
+We read the READMEs and source paths for all 13 entries in Agents & Applications. Each entry
+links to a commit and a line range for one representative decision. The unit of comparison is
+a code path. A single project may implement more than one path. In particular:
+
+- **Tool** covers selection and orchestration. MedSegAgent selects datasets and labels.
+  Agentic-SAM sends scores, boxes and a result reference back to the model. A successful tool
+  call alone provides no evidence that an agent corrected the returned mask.
+- **Target** covers Refer-Agent's checks of candidate boxes on key frames. Failed checks can
+  change the description used to locate an object before mask propagation.
+- **Prompt** covers the next click, box, text revision or stop. GenCellAgent's organelle
+  example uses visual feedback. Its batch entry point defaults to a single iteration, and its
+  multi-iteration import could not be located in the reviewed tree. LORE's evaluation uses
+  reference-derived Dice when choosing an action. In ask-to-mask the critic estimates quality.
+- **Mask** covers direct edits. VASA can replace, add or remove regions. FarmSeeker uses the
+  answer about a region to add or subtract a candidate. In the offline path the reference mask
+  supplies a separate check of the answer.
+
+Only these 13 verification dates changed. We inspected source code and did not run the projects.
+The remaining records retain the original review date. The English and Chinese project tables
+now put tags below each description, keeping the same search terms in two columns.
+
 ## 3. Why each entry is on the list (short evidence)
 
 Agent/applications:
@@ -227,12 +250,8 @@ Deferred rather than rejected (worth another pass):
 
 ### Reading and navigation
 
-- Compare the feedback signals of the 13 agent entries from their recorded evidence. Distinguish
-  a revised mask, a revised prompt and routing without a retry. Mark uncertain cases explicitly.
-  Use this comparison to decide which paths belong in a visual guide to the roles.
-- Revisit the project tables at a 390 px viewport. In the first pass the task and role tables fit
-  the 324 px GitHub column, while the agent table needed 404 px. Check long names and tags in both
-  languages and keep the canonical names and search terms intact.
+- Track new decisions against a concrete source path and keep the diagram examples in sync.
+  Check GenCellAgent's multi-iteration import again on the next source review.
 - For each layout change, run `python scripts/check_consistency.py` and rebuild the site with
   `python scripts/build_site.py`. Check the task links, a combined domain and role filter, an
   empty result and clearing the filters on desktop and mobile.
@@ -249,4 +268,4 @@ Deferred rather than rejected (worth another pass):
 - Verify whether any of the listed agent skills (nnInteractive Agent, SAM 3 Segmentation Skill,
   ComfyUI node) has an independent third-party evaluation; currently their evidence is author-run.
 - Replace `docs only` with `docs+code` for entries where the loop claim still rests on the README
-  alone (VASA, SegAgent, GenCellAgent, FarmSeeker, Refer-Agent, MedMCP, gfm-mcp, proofreader-mcp).
+  alone (MedMCP, gfm-mcp, proofreader-mcp).

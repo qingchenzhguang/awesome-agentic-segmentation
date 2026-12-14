@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+from build_site import DECISIONS
+
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED = {
     "name", "url", "category", "description_en", "description_zh",
@@ -53,6 +55,13 @@ def main() -> int:
             problems.append(f"{entry['name']}: unknown category {entry['category']}")
         if entry["status"] not in STATUSES:
             problems.append(f"{entry['name']}: unknown status {entry['status']}")
+        if entry["category"] == "Agents & Applications":
+            if entry.get("decision") not in DECISIONS:
+                problems.append(f"{entry['name']}: missing or unknown decision")
+            sources = [url for url in entry["evidence"] if "#L" in url]
+            pattern = re.escape(entry["url"]) + r"/blob/[0-9a-f]{40}/.+#L\d+-L\d+"
+            if len(sources) != 1 or not re.fullmatch(pattern, sources[0]):
+                problems.append(f"{entry['name']}: expected a pinned source range for this decision")
         if not entry["evidence"]:
             problems.append(f"{entry['name']}: empty evidence list")
 
@@ -72,7 +81,15 @@ def main() -> int:
                 expected = entry.get("name_zh", expected)
             if (name, url) != (expected, entry["url"]):
                 problems.append(f"{filename}: expected {expected} ({entry['url']}), got {name} ({url})")
-            scope = rest.rstrip(" |").split("|")[-1]
+            decision = entry.get("decision")
+            if decision in DECISIONS:
+                label = decision.title()
+                if filename == "README.zh-CN.md":
+                    label = {"tool": "工具", "target": "目标", "prompt": "提示", "mask": "掩码"}[decision]
+                for url in entry["evidence"]:
+                    if "#L" in url and f"[{label} ↗]({url})" not in rest:
+                        problems.append(f"{filename}: incorrect decision label or source for {name}")
+            scope = rest.rstrip(" |").split("<br>")[-1]
             tags = [tag for key in ("domain", "prompt", "dim") for tag in entry["tags"][key]]
             if re.findall(r"`([^`]+)`", scope) != tags:
                 problems.append(f"{filename}: {name} has inconsistent scope tags")
