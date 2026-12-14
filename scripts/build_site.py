@@ -22,7 +22,7 @@ SECTIONS = [
     (
         "agents",
         "Agents & Applications",
-        "Complete systems that decide what to do next, call a segmenter or an editor, look at the result and continue.",
+        "From selecting a model for the first request to choosing how to correct a mask.",
         "Agents & Applications",
     ),
     (
@@ -59,30 +59,24 @@ SECTIONS = [
 
 PATTERNS = [
     (
-        "Two shapes.",
-        "Either a trained model that emits prompts or actions (SegAgent, MedSAM-Agent, MMedAgent, LORE, "
-        "RSAgent), or an external coding agent that drives tools through MCP, skills or a node (nnInteractive "
-        "Agent, SAM 3 Segmentation Skill, ComfyUI Segmentation Agent, the MCP servers).",
+        "Where the decision happens.",
+        "MedSegAgent selects a model before segmentation. MedSAM-Agent chooses the next prompt or stops. "
+        "LORE uses the current mask and error residuals to request a correction.",
     ),
     (
-        "Feedback is mostly visual.",
-        "3D renders, slice screenshots, review sheets and VLM critiques are the common loop; a few systems act "
-        "on mask geometry or a scalar state instead (MedSAM-Agent's updated mask, LORE's error residuals).",
+        "What the agent sees.",
+        "nnInteractive Agent exposes 3D renders. ComfyUI Segmentation Agent shows numbered candidates. "
+        "In ask-to-mask, a vision-language model critiques the generated mask.",
     ),
     (
-        "Medical imaging dominates.",
-        "Six of the 13 agent entries and three of the 10 tools are medical; remote sensing and microscopy "
-        "contribute distinct patterns — spatio-temporal retrieval and multi-agent tool routing.",
+        "What gets measured.",
+        "MedSegAgent measures model selection, SegAgent evaluates mask overlap, and BIABench scores "
+        "both the workflow and its result.",
     ),
     (
-        "Evaluation is thin.",
-        "One independent benchmark (BIABench). Everything else reports author-run numbers, and several "
-        "repositories ship no evaluation script at all.",
-    ),
-    (
-        "Industrial inspection is missing.",
-        "Searches returned segmentation models and anomaly detectors, but no agent with an inspectable tool "
-        "loop, so the section is absent rather than padded.",
+        "Coverage.",
+        "Medical imaging accounts for six of the 13 agent entries and three of the ten tools. "
+        "We have yet to verify an industrial inspection system with an inspectable tool loop.",
     ),
 ]
 
@@ -110,7 +104,8 @@ def tags(entry: dict) -> str:
 def card(entry: dict) -> str:
     link = paper_link(entry)
     paper = f'<a class="paper" href="{esc(link)}">paper</a>' if link else ""
-    return f"""      <article class="card" data-text="{esc((entry['name'] + ' ' + entry['description_en'] + ' ' + ' '.join(entry['tags'].get('domain', []))).lower())}">
+    domains = "|".join(entry["tags"]["domain"])
+    return f"""      <article class="card" data-domains="{esc(domains)}">
         <h3><a href="{esc(entry['url'])}">{esc(entry['name'])}</a> {paper}</h3>
         <p>{esc(entry['description_en'])}</p>
         <div class="tags">{tags(entry)}</div>
@@ -121,6 +116,7 @@ def card(entry: dict) -> str:
 def build() -> str:
     data = json.loads((ROOT / "data" / "resources.json").read_text(encoding="utf-8"))
     entries = data["entries"]
+    domains = sorted({domain for entry in entries for domain in entry["tags"]["domain"]})
     parts: list[str] = []
 
     parts.append(
@@ -132,92 +128,149 @@ def build() -> str:
 <title>Awesome Agentic Segmentation</title>
 <meta name="description" content="A curated list of agents, harnesses, tools and resources for agentic image segmentation.">
 <style>
-:root{--bg:#ffffff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--card:#f6f8fa;--accent:#0969da;--accent2:#8250df}
-@media (prefers-color-scheme: dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#30363d;--card:#161b22;--accent:#4493f8;--accent2:#a371f7}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:0 24px}
-header{padding:56px 0 8px;text-align:center}
-h1{margin:0 0 8px;font-size:clamp(32px,5vw,46px);letter-spacing:-.02em}
-.lede{margin:0 auto;max-width:720px;color:var(--muted);font-size:18px}
-.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:18px 0 0}
-.badges img{height:20px}
-nav{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:24px 0 8px;font-size:14px}
-nav a{color:var(--muted);text-decoration:none}
-nav a:hover{color:var(--accent)}
-.hero{display:block;width:100%;max-width:1000px;margin:20px auto 8px}
-.caption{text-align:center;color:var(--muted);font-size:14px;margin:0 0 8px}
-main{padding:24px 0 64px}
-section{padding:28px 0;border-top:1px solid var(--line)}
-section:first-of-type{border-top:0}
-h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
-.intro{margin:0 0 20px;color:var(--muted);max-width:820px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.card h3{margin:0 0 6px;font-size:17px}
-.card h3 a{color:var(--fg);text-decoration:none}
-.card h3 a:hover{color:var(--accent)}
-.card .paper{font-size:12px;font-weight:500;color:var(--accent);margin-left:6px;text-decoration:none}
-.card p{margin:0 0 12px;font-size:14.5px;color:var(--fg)}
-.tags{display:flex;gap:6px;flex-wrap:wrap}
-.tag{font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
-.search{display:flex;gap:10px;align-items:center;margin:8px 0 0}
-.search input{flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-size:15px}
-.search input:focus{outline:2px solid var(--accent);outline-offset:1px}
-.hint{color:var(--muted);font-size:13px;white-space:nowrap}
-ul.plain{padding-left:20px}
-ul.plain li{margin:0 0 10px}
-ul.plain strong{color:var(--fg)}
-footer{border-top:1px solid var(--line);padding:28px 0 48px;color:var(--muted);font-size:14px}
-footer a{color:var(--accent)}
-.hidden{display:none}
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #0c2030;
+    --muted: #475e70;
+    --line: #cedbe1;
+    --tint: #edf7f6;
+    --accent: #066d68;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #091621;
+      --fg: #f1f7fb;
+      --muted: #afc2ce;
+      --line: #314653;
+      --tint: #163735;
+      --accent: #79e4d1;
+    }
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 1120px; margin: auto; padding: 0 28px }
+  a { color: var(--accent); text-underline-offset: 3px }
+  a:hover { text-decoration: underline }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  header, .heading, nav, .card h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+  header, .heading { justify-content: space-between }
+  header { padding: 32px 0 22px }
+  h1, h2, h3 { margin: 0; line-height: 1.2; letter-spacing: -.025em }
+  h1 { font-size: clamp(28px, 3.25vw, 38px); text-wrap: balance }
+  nav { gap: 20px; font-size: 15px; font-weight: 600 }
+  nav a, .card h3 a { color: var(--fg); text-decoration: none }
+  nav a:hover, .card h3 a:hover { color: var(--accent) }
+  figure { margin: 0 }
+  .hero { display: block; width: 100%; height: auto }
+  figcaption { margin: 10px auto 0; color: var(--muted); font-size: 15px; text-align: center }
+  section { padding: 26px 0; border-top: 1px solid var(--line) }
+  #browse { border: 0; padding-bottom: 20px }
+  .heading { margin-bottom: 14px }
+  h2 { font-size: 25px }
+  .intro { margin: 6px 0 16px; color: var(--muted); max-width: 820px }
+  .filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 10px }
+  input, select {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--fg);
+    font: inherit;
+  }
+  button {
+    font: inherit;
+    background: none;
+    padding: 0;
+    border: none;
+    color: var(--accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .results { display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 14px }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr)); gap: 16px }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column }
+  .card h3 { font-size: 19px; gap: 8px }
+  .card .paper { font-size: 14px; font-weight: 500; color: var(--accent); text-decoration: underline }
+  .card p { margin: 12px 0 18px; font-size: 15px; color: var(--muted); overflow-wrap: anywhere }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto }
+  .tag { font-size: 13px; color: var(--accent); background: var(--tint); border-radius: 4px; padding: 2px 7px }
+  ul.plain { padding-left: 20px }
+  ul.plain li { margin-bottom: 10px }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 42px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere }
+  [hidden] { display: none }
+  @media (max-width: 720px) {
+    .wrap { padding: 0 16px }
+    header { padding: 22px 0 16px; justify-content: center; text-align: center }
+    nav { gap: 14px; font-size: 14px }
+    figcaption { font-size: 14px; text-wrap: pretty }
+    .filters { grid-template-columns: 1fr 1fr; gap: 8px }
+    input { grid-column: 1 / -1 }
+    select { padding: 11px 6px; font-size: 14px }
+    section { padding: 20px 0 }
+    h2 { font-size: 22px }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <h1>Awesome Agentic Segmentation</h1>
-  <p class="lede">Agents that plan segmentation, call vision tools, inspect masks, and refine. Plus the harnesses, integrations, benchmarks and papers around them.</p>
-  <p class="badges">
-    <img src="https://img.shields.io/badge/entries-33-0969da" alt="33 entries">
-    <img src="https://img.shields.io/badge/domains-5-1a7f37" alt="5 imaging domains">
-    <img src="https://img.shields.io/badge/licence-not%20chosen-bf8700" alt="No licence chosen">
-  </p>
-  <nav>
-    <a href="#overview">Overview</a>
-    <a href="#agents">Agents</a>
-    <a href="#harnesses">Harnesses</a>
-    <a href="#tools">Tools</a>
-    <a href="#evaluation">Evaluation</a>
-    <a href="#examples">Examples</a>
-    <a href="#papers">Papers</a>
-    <a href="#related">Related</a>
+  <nav aria-label="Main">
+    <a href="#browse">Browse</a>
     <a href="#patterns">Patterns</a>
-    <a href="#maintenance">Maintenance</a>
     <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation">GitHub</a>
-    <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation/blob/main/README.zh-CN.md">中文</a>
+    <a lang="zh-CN" href="https://github.com/qingchenzhguang/awesome-agentic-segmentation/blob/main/README.zh-CN.md">中文</a>
   </nav>
 </header>
-<img class="hero" src="assets/hero.svg" alt="Agent loop: plan, call tools, inspect mask, refine">
-<p class="caption">Agents plan a segmentation task, call vision tools, inspect the returned mask and feed what they see into the next step.</p>
+<figure>
+  <img class="hero" src="assets/hero.svg" width="1200" height="380" alt="A butterfly mask misses the lower right wing. A positive point there leads to a complete mask.">
+  <figcaption>In this illustration, the agent adds a point on the missing wing and requests a new mask.</figcaption>
+</figure>
 <main>
+<section id="browse">
+  <div class="heading">
+    <h2>Browse</h2>
+    <div class="results">
+      <span id="count" role="status"></span>
+      <button type="button" id="clear" hidden>Clear filters</button>
+    </div>
+  </div>
+  <div class="filters" hidden>
+    <input id="q" type="search" placeholder="Search projects, tags or descriptions" aria-label="Search projects, tags or descriptions">
+    <select id="domain" aria-label="Imaging domain">
+      <option value="">All domains</option>
 """
     )
-
+    for domain in domains:
+        parts.append(f'      <option>{esc(domain)}</option>\n')
     parts.append(
-        """<section id="overview">
-<h2>Overview</h2>
-<p class="intro">A curated list of agents, harnesses, tools and resources for <strong>agentic image segmentation</strong>: systems that plan segmentation tasks, use vision tools, inspect masks and refine results, plus the integrations, benchmarks and workflows around them.</p>
-<p class="intro">A project is in scope when all three hold: an agent <strong>decides</strong> something (which tool, which prompt, whether to stop), it <strong>calls</strong> a segmentation tool whose artifact it receives, and that artifact <strong>feeds back</strong> into the next action. A name containing &ldquo;agent&rdquo; is not evidence of agency.</p>
-<p class="intro">This is not a catalogue of segmentation models, datasets or papers. Model backends appear only where an agent can call them; plain models are linked from <a href="#related">Related</a>.</p>
-<div class="search"><input id="q" type="search" placeholder="Filter by name, description or domain…" aria-label="Filter entries"><span class="hint" id="count"></span></div>
+        """    </select>
+    <select id="role" aria-label="Resource type">
+      <option value="">All types</option>
+"""
+    )
+    for anchor, title, _, _ in SECTIONS:
+        short_title = title.split(" & ")[0]
+        parts.append(f'      <option value="{anchor}">{esc(short_title)}</option>\n')
+    parts.append(
+        """    </select>
+  </div>
+  <p id="empty" hidden>No matching entries. Try a different term or clear the filters.</p>
 </section>
 """
     )
 
     for anchor, title, intro, category in SECTIONS:
         rows = [entry for entry in entries if entry["category"] == category]
-        parts.append(f'<section id="{anchor}">\n<h2>{esc(title)}</h2>\n<p class="intro">{esc(intro)}</p>\n<div class="grid">\n')
+        parts.append(f'<section id="{anchor}" class="catalogue">\n<h2>{esc(title)}</h2>\n<p class="intro">{esc(intro)}</p>\n<div class="grid">\n')
         for entry in rows:
             parts.append(card(entry))
         parts.append("</div>\n")
@@ -238,7 +291,17 @@ footer a{color:var(--accent)}
         parts.append(f'<li><a href="{esc(item["url"])}">{esc(item["name"])}</a> — {esc(item["why_en"])}</li>\n')
     parts.append("</ul>\n</section>\n")
 
-    parts.append('<section id="patterns">\n<h2>Patterns</h2>\n<p class="intro">Five things the entries have in common — and where they do not.</p>\n<ul class="plain">\n')
+    parts.append(
+        """<section id="overview">
+<h2>Overview</h2>
+<p class="intro">In a feedback loop, an agent calls a segmentation tool, inspects the mask and decides whether to change the prompt, edit the mask or stop.</p>
+<p class="intro">This guide also covers systems that choose a model before segmentation, along with tools, harnesses and benchmarks. Standalone models are in <a href="#related">Related Resources</a>.</p>
+</section>
+<section id="patterns">
+<h2>Patterns</h2>
+<ul class="plain">
+"""
+    )
     for lead, text in PATTERNS:
         parts.append(f"<li><strong>{esc(lead)}</strong> {esc(text)}</li>\n")
     parts.append("</ul>\n</section>\n")
@@ -255,30 +318,55 @@ footer a{color:var(--accent)}
     parts.append(
         """</main>
 <footer>
-<div class="wrap">
+<nav aria-label="More resources"><a href="#browse">Browse</a><a href="#overview">Overview</a><a href="#related">Related resources</a><a href="#maintenance">Maintenance</a></nav>
 <p><strong>No licence has been chosen for this list.</strong> Every linked project keeps its own licence, which the reader must check before use. No third-party README, image, dataset or code is copied here. Nothing here is medical, safety or security advice.</p>
 <p>Source: <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation">github.com/qingchenzhguang/awesome-agentic-segmentation</a> · data in <a href="https://github.com/qingchenzhguang/awesome-agentic-segmentation/blob/main/data/resources.json">data/resources.json</a></p>
-</div>
 </footer>
 </div>
 <script>
-(function(){
-  var input = document.getElementById('q');
-  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
-  var count = document.getElementById('count');
-  function update(){
-    var q = (input.value || '').trim().toLowerCase();
-    var shown = 0;
-    cards.forEach(function(card){
-      var hit = !q || (card.getAttribute('data-text') || '').indexOf(q) !== -1;
-      card.classList.toggle('hidden', !hit);
-      if (hit) shown++;
-    });
-    count.textContent = shown + ' / ' + cards.length;
+const input = document.getElementById('q');
+const domain = document.getElementById('domain');
+const role = document.getElementById('role');
+const clear = document.getElementById('clear');
+const sections = document.querySelectorAll('.catalogue');
+const cards = Array.from(document.querySelectorAll('.card'), card => ({
+  node: card,
+  type: card.closest('section').id,
+  domains: card.dataset.domains.split('|'),
+  text: Array.from(card.querySelectorAll('h3, p, .tag'), el => el.textContent).join(' ').toLowerCase()
+}));
+
+function update() {
+  const query = input.value.trim().toLowerCase();
+  const terms = query.split(/\\s+/);
+  let shown = 0;
+  for (const card of cards) {
+    const match = (!role.value || role.value === card.type)
+      && (!domain.value || card.domains.includes(domain.value))
+      && terms.every(term => card.text.includes(term));
+    card.node.hidden = !match;
+    if (match) shown++;
   }
-  input.addEventListener('input', update);
+  for (const section of sections) {
+    section.hidden = !section.querySelector('.card:not([hidden])');
+  }
+  document.getElementById('count').textContent = shown === cards.length
+    ? shown + ' entries'
+    : shown + ' of ' + cards.length;
+  document.getElementById('empty').hidden = shown > 0;
+  clear.hidden = !query && !role.value && !domain.value;
+}
+
+clear.addEventListener('click', () => {
+  input.value = domain.value = role.value = '';
   update();
-})();
+  input.focus();
+});
+input.addEventListener('input', update);
+domain.addEventListener('change', update);
+role.addEventListener('change', update);
+document.querySelector('.filters').hidden = false;
+update();
 </script>
 </body>
 </html>

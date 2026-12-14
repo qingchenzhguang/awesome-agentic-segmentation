@@ -1,39 +1,57 @@
 <h1 align="center">Awesome Agentic Segmentation</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/entries-33-0969da" alt="33 entries">
-  <img src="https://img.shields.io/badge/domains-5-1a7f37" alt="5 imaging domains">
-  <img src="https://img.shields.io/badge/licence-not%20chosen-bf8700" alt="No licence chosen">
+  <a href="#browse"><img src="https://img.shields.io/badge/entries-33-087e78?labelColor=0c2030" alt="33 entries"></a>
+  <a href="#design-space"><img src="https://img.shields.io/badge/domains-5-087e78?labelColor=0c2030" alt="5 imaging domains"></a>
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> &nbsp;·&nbsp;
-  <a href="#design-space">Design space</a> &nbsp;·&nbsp;
-  <a href="#browse">Browse</a> &nbsp;·&nbsp;
-  <a href="#start-here">Start here</a> &nbsp;·&nbsp;
-  <a href="#patterns">Patterns</a> &nbsp;·&nbsp;
-  <a href="#maintenance">Maintenance</a> &nbsp;·&nbsp;
-  <a href="#open-questions">Open questions</a> &nbsp;·&nbsp;
-  <a href="#contributing">Contributing</a> &nbsp;·&nbsp;
-  <a href="#usage-notice">Usage</a> &nbsp;·&nbsp;
+  <a href="#start-here"><strong>Start here</strong></a> ·
+  <a href="#browse">Browse</a> ·
+  <a href="README.zh-CN.md">中文</a> ·
   <a href="https://qingchenzhguang.github.io/awesome-agentic-segmentation/">Website</a>
 </p>
 
-![Agents plan a segmentation task, call vision tools, inspect the returned masks and refine](assets/hero.svg)
+![An orange butterfly, a teal mask missing its lower right wing, and a corrected mask covering all four wings](assets/hero.svg)
 
-*Agents plan a segmentation task, call vision tools, inspect the returned mask and feed what they see into the next step — the loop this list is about.*
+<p align="center"><em>In this illustration, the agent adds a point on the missing wing and requests a new mask.</em></p>
+
+## Start here
+
+| Task | Where to start |
+| :--- | :--- |
+| **Watch a mask change** | Download a `trace.html` from the [VASA examples](https://github.com/Wayne2Wang/VASA/tree/main/outputs) and open it locally to replay tool calls and mask edits. |
+| **Segment by text** | Follow the [SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb) for a single image, or use [VASA](https://github.com/Wayne2Wang/VASA) to edit one mask across turns. Both need model weights and a VLM endpoint. |
+| **Connect a coding agent** | [SAM 3 Segmentation Skill](https://github.com/lillyguisnet/sam3-segmentation) provides a CLI for 2D review. [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent) exposes 3D tools over MCP. |
+| **Annotate 3D scans** | See the [nnInteractive demo setup](https://github.com/MIC-DKFZ/nninteractive-agent#web-demo) or inspect MRI experiment traces in [agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation). |
+| **Choose a medical model or prompt** | [MedSegAgent](https://github.com/uni-medical/MedSegAgent) selects a model and label. [MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent) chooses points, boxes or when to stop. |
+| **Segment microscopy images** | [GenCellAgent](https://github.com/yuxi120407/GenCELLAgent) selects a segmenter. [ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask) uses a vision-language critic to guide revisions. |
+| **Map farmland** | [FarmSeeker](https://github.com/WithoutOcean/FarmSeeker) retrieves imagery from other dates to resolve ambiguous regions. |
+| **Evaluate a workflow** | Study presets and traces in [agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation). [BIABench](https://github.com/BIABench/BIABench) scores both the process and the result on 16 bioimage tasks. |
+
+## Browse
+
+| Role | What to look for | Entries |
+| :--- | :--- | ---: |
+| [Agents & Applications](#agents--applications) | Who chooses a tool, edits the mask or stops? | 13 |
+| [Harnesses & Frameworks](#harnesses--frameworks) | How are runs controlled and recorded? | 2 |
+| [Tools & Integrations](#tools--integrations) | What can an agent call or inspect? | 10 |
+| [Evaluation & Benchmarks](#evaluation--benchmarks) | What gets scored? One independent benchmark and five within projects. | 1 + 5 |
+| [Examples & Tutorials](#examples--tutorials) | Where can I see a run or follow a notebook? | 3 |
+| [Papers & Surveys](#papers--surveys) | Which research explores agent decisions and feedback? | 4 |
+| [Related Resources](#related-resources) | Model backends and adjacent work outside the 33 entries | 9 |
+
+[Overview](#overview) · [Design space](#design-space) · [Patterns](#patterns) · [Maintenance](#maintenance) · [Open questions](#open-questions) · [Contributing](#contributing) · [Usage](#usage-notice)
 
 ## Overview
 
-A curated list of agents, harnesses, tools and resources for **agentic image segmentation**: systems that plan segmentation tasks, use vision tools, inspect masks and refine results, plus the integrations, benchmarks and workflows around them. Chinese: [README.zh-CN.md](README.zh-CN.md).
+**What does the agent do after it sees the mask?** In a feedback loop, it calls a segmentation tool, inspects the result and decides whether to change the prompt, edit the mask or stop.
 
-A project is in scope when all three hold: an agent **decides** something (which tool, which prompt, whether to stop), it **calls** a segmentation tool whose artifact it receives, and that artifact **feeds back** into the next action. A name containing "agent" is not evidence of agency.
-
-This is not a catalogue of segmentation models, datasets or papers. Model backends appear only where an agent can call them; plain models are linked from [Related Resources](#related-resources). Industrial inspection is a target domain with no verified entry, so no placeholder is shipped for it.
+This guide also covers systems that make decisions earlier, such as choosing a model, and the tools, harnesses and benchmarks that support them. The entries distinguish those roles. Standalone models are in [Related Resources](#related-resources).
 
 ## Design space
 
-Each entry is labelled on four dimensions. The labels are a controlled vocabulary rather than free text, so they stay stable as the list grows.
+The section gives each entry its **role**. Read the **Scope** column from left to right for domain, prompt and dimensionality.
 
 | Dimension | Options |
 | :--- | :--- |
@@ -42,60 +60,32 @@ Each entry is labelled on four dimensions. The labels are a controlled vocabular
 | **Prompt** | Text · Points · Boxes · Masks · Interactive · No prompt |
 | **Dimensionality** | 2D · 3D · Video |
 
-## Browse
-
-| Role | What belongs here | Entries |
-| :--- | :--- | :---: |
-| [Agents & Applications](#agents--applications) | End-to-end systems that plan, call segmentation tools, inspect masks and iterate | 13 |
-| [Harnesses & Frameworks](#harnesses--frameworks) | Execution loops, generated code and tests, presets, traces, budgets, evaluation splits | 2 |
-| [Tools & Integrations](#tools--integrations) | Backends, MCP servers, skills, plugins and fixed pipelines an agent can call | 10 |
-| [Evaluation & Benchmarks](#evaluation--benchmarks) | Benchmarks that score segmentation agents, plus benchmarks embedded in listed projects | 1 + 5 |
-| [Examples & Tutorials](#examples--tutorials) | Runnable walkthroughs belonging to listed projects | 3 |
-| [Papers & Surveys](#papers--surveys) | Research directly about segmentation agents, tool use and feedback | 4 |
-| [Related Resources](#related-resources) | Model layers, adjacent agent directions and non-segmentation benchmarks | 9 |
-
-## Start here
-
-| If you want to… | Start with | Why it fits |
-| :--- | :--- | :--- |
-| Segment something described in words | [VASA](https://github.com/Wayne2Wang/VASA), [SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb) | One keeps an editable working mask with trace playback; the other is the official bounded SAM 3 tool loop. Both need weights and a VLM endpoint. |
-| Give your coding agent segmentation tools | [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent), [SAM 3 Segmentation Skill](https://github.com/lillyguisnet/sam3-segmentation) | An MCP server plus a correction skill for 3D; a staged CLI skill with review sheets for 2D photos. |
-| Work on 3D medical annotation | [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent), [agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation) | Tools and a benchmark for one; a documented coding-agent harness with splits and traces for the other. |
-| Route medical requests to the right model | [MedSegAgent](https://github.com/uni-medical/MedSegAgent), [MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent) | Model and label routing at dataset level; a trained agent choosing prompts for a medical segmenter. |
-| Go beyond natural images | [GenCellAgent](https://github.com/yuxi120407/GenCELLAgent), [ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask), [FarmSeeker](https://github.com/WithoutOcean/FarmSeeker) | Microscopy tool routing, VLM-critique refinement, and remote-sensing retrieval plus SAM 2.1 refinement. |
-| Study or build the harness | [agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation), [BIABench](https://github.com/BIABench/BIABench) | Versioned presets and traces; 16 tasks scored on both outcome and process. |
-
 ## Patterns
 
-Five things the entries have in common — and where they do not:
-
-- **Two shapes.** Either a trained model that emits prompts or actions (SegAgent, MedSAM-Agent, MMedAgent, LORE, RSAgent), or an external coding agent that drives tools through MCP, skills or a node (nnInteractive Agent, SAM 3 Segmentation Skill, ComfyUI Segmentation Agent, the MCP servers).
-- **Feedback is mostly visual.** 3D renders, slice screenshots, review sheets and VLM critiques are the common loop; a few systems act on mask geometry or a scalar state instead (MedSAM-Agent's updated mask, LORE's error residuals).
-- **Medical imaging dominates.** Six of the 13 agent entries and three of the 10 tools are medical; remote sensing and microscopy contribute distinct patterns — spatio-temporal retrieval and multi-agent tool routing.
-- **Evaluation is thin.** One independent benchmark (BIABench). Everything else reports author-run numbers, and several repositories ship no evaluation script at all.
-- **Industrial inspection is missing.** Searches returned segmentation models and anomaly detectors, but no agent with an inspectable tool loop, so the section is absent rather than padded.
+- **Where the decision happens.** MedSegAgent selects a model before segmentation. MedSAM-Agent chooses the next prompt or stops. LORE uses the current mask and error residuals to request a correction.
+- **What the agent sees.** nnInteractive Agent exposes 3D renders. ComfyUI Segmentation Agent shows numbered candidates. In ask-to-mask, a vision-language model critiques the generated mask.
+- **What gets measured.** MedSegAgent measures model selection, SegAgent evaluates mask overlap, and BIABench scores both the workflow and its result. See [evaluation protocols](#evaluation--benchmarks).
+- **Coverage.** Medical imaging accounts for six of the 13 agent entries and three of the ten tools. Industrial inspection remains an [open question](#open-questions).
 
 ## Agents & Applications
 
-Complete systems that decide what to do next, call a segmenter or an editor, look at the result and continue.
+These systems make decisions at different stages, from routing an initial request to correcting a mask.
 
 | Project | What it provides | Scope |
 | :--- | :--- | :--- |
-| **[VASA](https://github.com/Wayne2Wang/VASA)** · [paper](https://arxiv.org/abs/2605.19410) | A VLM plans, builds and edits one persistent working mask with SAM 3, scrutinises it and recovers from errors; every run saves a trace viewer and the tool-call history. | `Natural images` · `Text` · `2D` |
-| **[MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent)** · [paper](https://arxiv.org/abs/2602.03320) | Qwen3-VL trained with multi-turn RL to choose positive/negative points, boxes or an early stop for a medical segmenter; ships inference scripts and an RL recipe. | `Medical` · `Points` `Boxes` · `2D` |
-| **[MedSegAgent](https://github.com/uni-medical/MedSegAgent)** | AutoGen pipeline that routes a free-text request to dataset-specific nnU-Net models and label IDs; a TotalSegAgent branch runs the segmentation and shows it in a viewer. | `Medical` · `Text` · `3D` |
-| **[SegAgent](https://github.com/aim-uofa/SegAgent)** · [paper](https://arxiv.org/abs/2503.08625) | MLLM trained to imitate annotator trajectories: it issues a sequence of interactions to an interactive segmentor and refines the mask; weights, code and HLMAT data are released. | `Natural images` · `Text` `Interactive` · `2D` |
-| **[VoxelSage](https://github.com/ZJUMAI/VoxelSage)** · [paper](https://arxiv.org/abs/2609.37648) | Self-hosted abdominal CT workspace where a language agent drives segmentation (VISTA3D or TotalSegmentator), measurements, key slices and 3D reconstruction through Skills. | `Medical` · `Text` `Interactive` · `3D` |
-| **[GenCellAgent](https://github.com/yuxi120407/GenCELLAgent)** | Training-free router across Cellpose, µSAM, ERNet, MitoNet, LISA and SegGPT in a plan–execute–evaluate loop with VLM scoring, memory and human corrections. | `Microscopy` · `Text` `Interactive` · `2D` |
-| **[ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask)** | A VLM writes the prompt, a generator draws the mask and a VLM critic refines it; SAM 3 point prompts with majority voting over orthogonal planes produce 3D masks. | `Microscopy` · `Text` `Points` · `2D` `3D` |
-| **[FarmSeeker](https://github.com/WithoutOcean/FarmSeeker)** | Detects ambiguous farmland, retrieves extra spatio-temporal imagery, reasons across dates and refines the mask with SAM 2.1; GSFS-Bench accompanies it. | `Remote sensing` · `Text` `Masks` · `2D` |
-| **[Refer-Agent](https://github.com/iSEE-Laboratory/Refer-Agent)** · [paper](https://arxiv.org/abs/2602.03595) | Reasoning and reflection agents build and check the target description before SAM 2 propagates masks through the video. | `Video` · `Text` · `Video` |
-| **[Agentic-SAM](https://github.com/mdialameh/Agentic-SAM)** | LangGraph tools over SAM 3, Medical-SAM3 and MedSAM2 for box-prompted PTMC segmentation, frame-by-frame RFA video tracking and live tracking notes. | `Medical` · `Text` `Boxes` · `2D` |
-| **[MMedAgent](https://github.com/Wangyixinxin/MMedAgent)** · [paper](https://aclanthology.org/2024.findings-emnlp.510/) | Trained tool selector whose tools include MedSAM box prompts and Grounding DINO + MedSAM text prompts, alongside classification, VQA and report generation. | `Medical` · `Text` `Boxes` · `2D` |
-| **[Change-Agent](https://github.com/Chen-Yang-Liu/Change-Agent)** · [paper](https://ieeexplore.ieee.org/document/10591792) | Lagent agent that runs a multi-level change-interpretation model on bi-temporal images, returns change masks and descriptions, and answers follow-up questions. | `Remote sensing` · `Text` · `2D` |
-| **[LORE](https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-)** | A policy observes the mask, error residuals and shape descriptors, then chooses the next correction (click, box, scribble) or stops; code released, weights and data not. | `Medical` · `Interactive` · `3D` |
-
-**Notes.** `Change-Agent` fits the agent criterion weakly: its agent layer routes queries to a fixed interpretation model and does not inspect masks and retry. `MMedAgent` uses segmentation as one tool family among several — the entry is about the tool-selection loop, not the segmenter.
+| **[VASA](https://github.com/Wayne2Wang/VASA)** · [paper](https://arxiv.org/abs/2605.19410) | A vision-language model (VLM) inspects a working mask and calls SAM 3 to revise it. Each run records the tool calls for replay. | `Natural images` · `Text` · `2D` |
+| **[MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent)** · [paper](https://arxiv.org/abs/2602.03320) | Qwen3-VL chooses positive or negative points, a box or an early stop. Includes inference scripts and a multi-turn RL recipe. | `Medical` · `Points` `Boxes` · `2D` |
+| **[MedSegAgent](https://github.com/uni-medical/MedSegAgent)** | Routes text requests to an nnU-Net model and label IDs. The TotalSegAgent branch runs CT/MR segmentation and displays the result. | `Medical` · `Text` · `3D` |
+| **[SegAgent](https://github.com/aim-uofa/SegAgent)** · [paper](https://arxiv.org/abs/2503.08625) | Imitates human annotators to refine a mask over several interactions. Includes weights, inference code and HLMAT trajectories. | `Natural images` · `Text` `Interactive` · `2D` |
+| **[VoxelSage](https://github.com/ZJUMAI/VoxelSage)** · [paper](https://arxiv.org/abs/2609.37648) | A language agent calls VISTA3D or TotalSegmentator for abdominal CT, then supports measurement, key-slice selection and 3D reconstruction. | `Medical` · `Text` `Interactive` · `3D` |
+| **[GenCellAgent](https://github.com/yuxi120407/GenCELLAgent)** | Routes microscopy images to one of six segmenters. A VLM scores the result, and the system retains configurations and accepts human corrections. | `Microscopy` · `Text` `Interactive` · `2D` |
+| **[ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask)** | A VLM writes the prompt and a critic reviews the mask to guide the next iteration. For 3D, SAM 3 predictions from orthogonal planes vote on the mask. | `Microscopy` · `Text` `Points` · `2D` `3D` |
+| **[FarmSeeker](https://github.com/WithoutOcean/FarmSeeker)** | When farmland regions are ambiguous, the agent retrieves more imagery, reasons across dates and refines the mask with SAM 2.1. | `Remote sensing` · `Text` `Masks` · `2D` |
+| **[Refer-Agent](https://github.com/iSEE-Laboratory/Refer-Agent)** · [paper](https://arxiv.org/abs/2602.03595) | Agents check the target description before SAM 2 propagates the mask through the video. | `Video` · `Text` · `Video` |
+| **[Agentic-SAM](https://github.com/mdialameh/Agentic-SAM)** | Uses LangGraph to coordinate SAM 3, Medical-SAM3 and MedSAM2 for box-prompted PTMC segmentation, RFA video tracking and live notes. | `Medical` · `Text` `Boxes` · `2D` |
+| **[MMedAgent](https://github.com/Wangyixinxin/MMedAgent)** · [paper](https://aclanthology.org/2024.findings-emnlp.510/) | Selects specialist tools for medical images. For segmentation it calls MedSAM for boxes or Grounding DINO with MedSAM for text. | `Medical` · `Text` `Boxes` · `2D` |
+| **[Change-Agent](https://github.com/Chen-Yang-Liu/Change-Agent)** · [paper](https://ieeexplore.ieee.org/document/10591792) | Routes questions about two dates to a change model. It returns masks and descriptions and answers follow-ups without revising the masks. | `Remote sensing` · `Text` · `2D` |
+| **[LORE](https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-)** | Uses the current mask, residual errors and shape to request a click, box or scribble, or to stop. Only the agent code is released. | `Medical` · `Interactive` · `3D` |
 
 [↑ Back to browse](#browse)
 
@@ -157,11 +147,11 @@ What is measured matters: a script that runs, a model judging its own mask and a
 
 Runnable walkthroughs. Each belongs to a project already listed above; it is a way in, not a separate project.
 
-| Example | What you get | Source |
+| Example | What you get | Source and scope |
 | :--- | :--- | :--- |
-| **[SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb)** | Official notebook: builds SAM 3, calls a vLLM-served Qwen3-VL, runs `run_single_image_inference` and saves the prediction, mask and agent history. | SAM 3 · `Natural images` |
-| **[VASA demo and trace viewer](https://github.com/Wayne2Wang/VASA/tree/main/outputs)** | Three recorded queries; opening `trace.html` replays planning, tool calls and mask edits without running anything. | VASA · `Natural images` |
-| **[nnInteractive Agent web demo](https://github.com/MIC-DKFZ/nninteractive-agent#web-demo)** | Browser chat over the same MCP tools and skill, with live 2D/3D views for people without an agent installed. | nnInteractive Agent · `Medical` |
+| **[SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb)** | Official notebook: builds SAM 3, calls a vLLM-served Qwen3-VL, runs `run_single_image_inference` and saves the prediction, mask and agent history. | SAM 3 · `Natural images` · `Text` · `2D` |
+| **[VASA demo and trace viewer](https://github.com/Wayne2Wang/VASA/tree/main/outputs)** | Three recorded queries; opening `trace.html` replays planning, tool calls and mask edits without running anything. | VASA · `Natural images` · `Text` · `2D` |
+| **[nnInteractive Agent web demo](https://github.com/MIC-DKFZ/nninteractive-agent#web-demo)** | Browser chat over the same MCP tools and skill, with live 2D/3D views for people without an agent installed. | nnInteractive Agent · `Medical` · `Interactive` · `3D` |
 
 [↑ Back to browse](#browse)
 

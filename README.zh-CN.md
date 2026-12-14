@@ -1,45 +1,65 @@
 <h1 align="center">Awesome Agentic Segmentation</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/%E6%9D%A1%E7%9B%AE-33-0969da" alt="33 条">
-  <img src="https://img.shields.io/badge/%E9%A2%86%E5%9F%9F-5-1a7f37" alt="5 个影像领域">
-  <img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-%E6%9C%AA%E9%80%89%E6%8B%A9-bf8700" alt="未选择许可证">
+  <a href="#browse"><img src="https://img.shields.io/badge/%E6%9D%A1%E7%9B%AE-33-087e78?labelColor=0c2030" alt="33 条"></a>
+  <a href="#design-space"><img src="https://img.shields.io/badge/%E9%A2%86%E5%9F%9F-5-087e78?labelColor=0c2030" alt="5 个影像领域"></a>
 </p>
 
 <p align="center">
-  <a href="#overview">概览</a> &nbsp;·&nbsp;
-  <a href="#design-space">设计空间</a> &nbsp;·&nbsp;
-  <a href="#browse">浏览</a> &nbsp;·&nbsp;
-  <a href="#start-here">从这里开始</a> &nbsp;·&nbsp;
-  <a href="#patterns">规律</a> &nbsp;·&nbsp;
-  <a href="#maintenance">维护</a> &nbsp;·&nbsp;
-  <a href="#open-questions">待解问题</a> &nbsp;·&nbsp;
-  <a href="#contributing">参与贡献</a> &nbsp;·&nbsp;
-  <a href="#usage-notice">使用声明</a> &nbsp;·&nbsp;
+  <a href="#start-here"><strong>按任务查找</strong></a> ·
+  <a href="#browse">分类浏览</a> ·
+  <a href="README.md">English</a> ·
   <a href="https://qingchenzhguang.github.io/awesome-agentic-segmentation/">网页版</a>
 </p>
 
-![Agent 规划分割任务、调用视觉工具、检查返回的掩码并据此决定下一步](assets/hero.svg)
+![从左到右为橙色蝴蝶、漏掉右下翅膀的青绿色掩码，以及覆盖四片翅膀的修正结果](assets/hero.svg)
 
-*Agent 规划分割任务、调用视觉工具、检查返回的掩码，并把看到的结果带入下一步——本清单关注的正是这个闭环。*
+<p align="center"><em>示意图中，Agent 在漏分的翅膀上补一个前景点，再次调用分割工具。</em></p>
 
-English: [README.md](README.md)
+<a name="start-here"></a>
 
-## Overview
+## 按任务查找
 
-*概览：范围、边界与收录判据。*
+| 想做什么 | 从哪里开始 |
+| :--- | :--- |
+| **回看掩码如何变化** | 从 [VASA 示例](https://github.com/Wayne2Wang/VASA/tree/main/outputs)下载一份 `trace.html`，在本地打开即可回放工具调用和掩码编辑过程。 |
+| **用文字指定分割对象** | 跟着 [SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb) 处理单张图像，或用 [VASA](https://github.com/Wayne2Wang/VASA) 多轮编辑同一张掩码。两者都需要模型权重和视觉语言模型服务。 |
+| **给编程 Agent 接上分割工具** | [SAM 3 Segmentation Skill](https://github.com/lillyguisnet/sam3-segmentation) 提供复核二维图像的命令行工具，[nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent) 通过 MCP 提供三维工具。 |
+| **标注三维医学影像** | 查看 [nnInteractive 网页演示的配置说明](https://github.com/MIC-DKFZ/nninteractive-agent#web-demo)，或在 [agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation) 中查看 MRI 实验轨迹。 |
+| **选择医学模型或提示** | [MedSegAgent](https://github.com/uni-medical/MedSegAgent) 选择模型和标签，[MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent) 决定加点、画框还是停止。 |
+| **分割显微图像** | [GenCellAgent](https://github.com/yuxi120407/GenCELLAgent) 选择分割器，[ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask) 根据视觉语言模型的评审结果修正掩码。 |
+| **提取农田区域** | [FarmSeeker](https://github.com/WithoutOcean/FarmSeeker) 遇到难以辨认的区域时，会调取其他日期的影像辅助判断。 |
+| **评估工作流** | 在 [agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation) 中查看预设和轨迹。[BIABench](https://github.com/BIABench/BIABench) 对 16 个生物图像任务的过程和结果分别评分。 |
 
-精选图像分割 Agent、运行框架、工具与相关资源：会规划分割任务、调用视觉工具、检查掩码并迭代的系统，以及围绕它们的集成、基准与工作流。
+<a name="browse"></a>
 
-一个项目要同时满足三点才算在范围内：Agent **做出决定**（选哪个工具、加什么提示、是否停止），它**调用**分割工具并拿到产物，这个产物**反馈**到下一步动作。名字里有 "agent" 不构成 Agent 的证据。
+## 分类浏览
 
-本清单**不是**分割模型、数据集或论文的大全。模型后端只有 Agent 能调用时才出现，普通模型统一放在[相关资源](#related-resources)。工业检测是目标领域，目前没有经核验的条目，因此不摆空栏目。
+| 分类 | 能回答什么问题 | 条目数 |
+| :--- | :--- | ---: |
+| [Agent 与应用](#agents--applications) | 谁选择工具、编辑掩码或决定停止？ | 13 |
+| [运行框架](#harnesses--frameworks) | 如何控制和记录一次运行？ | 2 |
+| [工具与集成](#tools--integrations) | Agent 能调用什么工具、查看哪些结果？ | 10 |
+| [评测与基准](#evaluation--benchmarks) | 具体评估什么？含 1 个独立基准和 5 个项目内基准。 | 1 + 5 |
+| [示例与教程](#examples--tutorials) | 去哪里看演示、回放或跟着 notebook 操作？ | 3 |
+| [论文与综述](#papers--surveys) | 哪些研究关注 Agent 的决策和反馈？ | 4 |
+| [相关资源](#related-resources) | 33 条收录范围以外的模型后端和相关工作 | 9 |
 
-## Design space
+[概览](#overview) · [标签说明](#design-space) · [观察](#patterns) · [维护](#maintenance) · [待解问题](#open-questions) · [参与贡献](#contributing) · [使用声明](#usage-notice)
 
-*设计空间：四维受控标签。*
+<a name="overview"></a>
 
-每条在四个维度上打标签。标签是受控词表而非自由文本，随着清单增长仍能保持稳定。
+## 收录范围
+
+**看到掩码后，Agent 会做什么？** 在分割闭环里，Agent 调用分割工具、检查返回的掩码，再决定调整提示、编辑掩码或结束任务。
+
+有些系统在分割前就完成了决策，例如为请求选择模型。清单也收录这类系统，以及配套的工具、运行框架和基准。各条目会说明它们承担的角色，独立的分割模型见[相关资源](#related-resources)。
+
+<a name="design-space"></a>
+
+## 标签说明
+
+章节对应条目的**角色**。项目表中的**范围**一栏从左到右依次标出影像领域、提示形式和数据维度。
 
 | 维度 | 取值 |
 | :--- | :--- |
@@ -48,70 +68,42 @@ English: [README.md](README.md)
 | **提示形式** | 文本 · 点 · 框 · 掩码 · 交互 · 无提示 |
 | **维度** | 2D · 3D · 视频 |
 
-## Browse
+<a name="patterns"></a>
 
-*浏览：按角色进入。*
+## 从条目中看决策与反馈
 
-| 角色 | 收录内容 | 条目数 |
-| :--- | :--- | :---: |
-| [Agents & Applications](#agents--applications) | 会规划、调用分割工具、检查掩码并迭代的完整系统 | 13 |
-| [Harnesses & Frameworks](#harnesses--frameworks) | 执行循环、代码生成与测试、预设、轨迹、预算、评测划分 | 2 |
-| [Tools & Integrations](#tools--integrations) | Agent 可调用的后端、MCP 服务器、skill、插件与固定管线 | 10 |
-| [Evaluation & Benchmarks](#evaluation--benchmarks) | 评估分割 Agent 的基准，以及收录项目自带的基准 | 1 + 5 |
-| [Examples & Tutorials](#examples--tutorials) | 属于已收录项目的可运行示例 | 3 |
-| [Papers & Surveys](#papers--surveys) | 直接关于分割 Agent、工具使用与反馈的研究 | 4 |
-| [Related Resources](#related-resources) | 模型层、相邻 Agent 方向与不按分割计分的基准 | 9 |
+- **哪一步需要决策？** MedSegAgent 在分割前选择模型。MedSAM-Agent 决定下一轮用什么提示或何时停止。LORE 根据当前掩码和误差残差选择修正方式。
+- **Agent 能看到什么？** nnInteractive Agent 提供三维渲染图，ComfyUI Segmentation Agent 展示带编号的候选掩码，ask-to-mask 用视觉语言模型评审生成的掩码。
+- **评测衡量什么？** MedSegAgent 看模型选得准不准，SegAgent 看掩码重叠程度，BIABench 对工作流和结果分别评分。详见[评测与基准](#evaluation--benchmarks)。
+- **覆盖哪些领域？** 13 个 Agent 条目中有 6 个涉及医学影像，10 个工具中有 3 个涉及医学影像。工业检测仍是[待解问题](#open-questions)。
 
-## Start here
+<a name="agents--applications"></a>
 
-*从这里开始：按需求选择入口。*
+## Agent 与应用
 
-| 我想…… | 从这里看 | 为什么 |
-| :--- | :--- | :--- |
-| 用一句话描述要分割的东西 | [VASA](https://github.com/Wayne2Wang/VASA)、[SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb) | 一个维护可编辑的工作掩码并支持 trace 回放，一个是官方有限轮 SAM 3 工具循环。两者都需要权重与 VLM 端点。 |
-| 给编码 Agent 装上分割工具 | [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent)、[SAM 3 Segmentation Skill](https://github.com/lillyguisnet/sam3-segmentation) | 3D 方向是 MCP 服务器加修正 skill；2D 照片方向是带复核表的分阶段 CLI skill。 |
-| 做 3D 医学标注 | [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent)、[agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation) | 一个是工具集加基准，一个是带数据划分与轨迹的编码 Agent harness。 |
-| 把医学请求路由到正确模型 | [MedSegAgent](https://github.com/uni-medical/MedSegAgent)、[MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent) | 前者做数据集级模型与标签路由，后者是训练出来的提示选择 Agent。 |
-| 走出自然图像 | [GenCellAgent](https://github.com/yuxi120407/GenCELLAgent)、[ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask)、[FarmSeeker](https://github.com/WithoutOcean/FarmSeeker) | 显微图像工具路由、VLM 评审迭代、遥感检索加 SAM 2.1 精修。 |
-| 研究或自建 harness | [agentic-segmentation](https://github.com/sameed-khan/agentic-segmentation)、[BIABench](https://github.com/BIABench/BIABench) | 一个提供带版本的预设与轨迹，一个用结果分加过程分评 16 个任务。 |
-
-## Patterns
-
-*规律：这些条目共同点在哪里，又在哪里不同。*
-
-- **两种形态。** 要么是训练出来、自己输出提示或动作的模型（SegAgent、MedSAM-Agent、MMedAgent、LORE、RSAgent），要么是外部编码 Agent 通过 MCP、skill 或节点驱动工具（nnInteractive Agent、SAM 3 Segmentation Skill、ComfyUI Segmentation Agent 以及各个 MCP 服务器）。
-- **反馈以视觉为主。** 3D 渲染、切片截图、复核表和 VLM 评审是常见闭环；少数系统依据掩码几何或标量状态决策（MedSAM-Agent 的更新掩码、LORE 的误差残差）。
-- **医学影像占多数。** 13 个 Agent 条目里 6 个是医学，10 个工具里 3 个是医学；遥感与显微成像贡献了另外两种模式——时空检索和多智能体工具路由。
-- **评测偏薄。** 只有 BIABench 是独立基准，其余多为作者自测，部分仓库甚至没有评测脚本。
-- **工业检测缺位。** 检索到的是分割模型和异常检测器，没有具备可检查工具闭环的 Agent，因此该栏目不填。
-
-## Agents & Applications
-
-*Agent 与应用：会决定下一步、调用工具、查看结果并继续的完整系统。*
+这些系统做决策的时机各不相同，有的在收到请求时选择模型，有的在看到掩码后决定如何修正。
 
 | 项目 | 实际提供的能力 | 范围 |
 | :--- | :--- | :--- |
-| **[VASA](https://github.com/Wayne2Wang/VASA)** · [论文](https://arxiv.org/abs/2605.19410) | VLM 用 SAM 3 规划、构建并编辑一张持久工作掩码，审视它并从错误中恢复；每次运行都保存 trace 查看器与工具调用历史。 | `Natural images` · `Text` · `2D` |
-| **[MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent)** · [论文](https://arxiv.org/abs/2602.03320) | 用多轮强化学习训练的 Qwen3-VL，为医学分割器选择正负点、框或提前停止；附推理脚本与 RL 配方。 | `Medical` · `Points` `Boxes` · `2D` |
-| **[MedSegAgent](https://github.com/uni-medical/MedSegAgent)** | AutoGen 流水线把自由文本请求路由到具体数据集的 nnU-Net 模型与标签 ID；TotalSegAgent 分支可真正执行分割并在查看器中展示。 | `Medical` · `Text` · `3D` |
-| **[SegAgent](https://github.com/aim-uofa/SegAgent)** · [论文](https://arxiv.org/abs/2503.08625) | 模仿标注轨迹的 MLLM：向交互式分割器发出一系列交互动作并逐步修整掩码；权重、代码与 HLMAT 数据均已发布。 | `Natural images` · `Text` `Interactive` · `2D` |
-| **[VoxelSage](https://github.com/ZJUMAI/VoxelSage)** · [论文](https://arxiv.org/abs/2609.37648) | 自托管腹部 CT 工作台：语言 Agent 通过 Skills 驱动分割（VISTA3D 或 TotalSegmentator）、测量、关键层面与 3D 重建。 | `Medical` · `Text` `Interactive` · `3D` |
-| **[GenCellAgent](https://github.com/yuxi120407/GenCELLAgent)** | 免训练路由：在 Cellpose、µSAM、ERNet、MitoNet、LISA、SegGPT 之间按 plan–execute–evaluate 循环选择，带 VLM 评分、记忆与人工修正。 | `Microscopy` · `Text` `Interactive` · `2D` |
-| **[ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask)** | VLM 写提示、生成器出掩码、VLM 评审再迭代；配合 SAM 3 点提示与正交平面多数投票得到 3D 掩码。 | `Microscopy` · `Text` `Points` · `2D` `3D` |
-| **[FarmSeeker](https://github.com/WithoutOcean/FarmSeeker)** | 找出含糊的耕地，检索额外时空影像、跨时相推理，并用 SAM 2.1 精修掩码；配套 GSFS-Bench。 | `Remote sensing` · `Text` `Masks` · `2D` |
-| **[Refer-Agent](https://github.com/iSEE-Laboratory/Refer-Agent)** · [论文](https://arxiv.org/abs/2602.03595) | 推理与反思 Agent 先构建并校验目标描述，再由 SAM 2 在视频中传播掩码。 | `Video` · `Text` · `Video` |
-| **[Agentic-SAM](https://github.com/mdialameh/Agentic-SAM)** | 用 LangGraph 编排 SAM 3、Medical-SAM3 与 MedSAM2，按框分割 PTMC、在 RFA 视频中逐帧跟踪并实时给出跟踪说明。 | `Medical` · `Text` `Boxes` · `2D` |
-| **[MMedAgent](https://github.com/Wangyixinxin/MMedAgent)** · [论文](https://aclanthology.org/2024.findings-emnlp.510/) | 训练出来的工具选择 Agent，工具含 MedSAM 框提示分割与 Grounding DINO + MedSAM 文本提示分割，另有分类、VQA 与报告生成。 | `Medical` · `Text` `Boxes` · `2D` |
-| **[Change-Agent](https://github.com/Chen-Yang-Liu/Change-Agent)** · [论文](https://ieeexplore.ieee.org/document/10591792) | 基于 Lagent 的 Agent：对双时相影像运行多层级变化解译模型，返回变化掩码与描述，并回答后续问题。 | `Remote sensing` · `Text` · `2D` |
-| **[LORE](https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-)** | 策略网络观察掩码、误差残差与几何描述，决定下一次修正（点击、框、涂鸦）或停止；已发布代码，未发布权重与数据。 | `Medical` · `Interactive` · `3D` |
+| **[VASA](https://github.com/Wayne2Wang/VASA)** · [论文](https://arxiv.org/abs/2605.19410) | 视觉语言模型（VLM）检查同一张掩码，并调用 SAM 3 反复编辑。每次运行都记录工具调用，供回放查看。 | `Natural images` · `Text` · `2D` |
+| **[MedSAM-Agent](https://github.com/CUHK-AIM-Group/MedSAM-Agent)** · [论文](https://arxiv.org/abs/2602.03320) | Qwen3-VL 决定添加前景点、背景点、提示框或提前停止。附推理脚本和多轮强化学习训练方案。 | `Medical` · `Points` `Boxes` · `2D` |
+| **[MedSegAgent](https://github.com/uni-medical/MedSegAgent)** | 根据文本请求选择 nnU-Net 模型和标签 ID。TotalSegAgent 分支可执行 CT/MR 分割并展示结果。 | `Medical` · `Text` · `3D` |
+| **[SegAgent](https://github.com/aim-uofa/SegAgent)** · [论文](https://arxiv.org/abs/2503.08625) | 模仿人工标注轨迹，通过多轮交互逐步修正掩码。提供权重、推理代码和 HLMAT 轨迹数据。 | `Natural images` · `Text` `Interactive` · `2D` |
+| **[VoxelSage](https://github.com/ZJUMAI/VoxelSage)** · [论文](https://arxiv.org/abs/2609.37648) | 语言 Agent 调用 VISTA3D 或 TotalSegmentator 分割腹部 CT，并支持测量、选择关键切片和三维重建。 | `Medical` · `Text` `Interactive` · `3D` |
+| **[GenCellAgent](https://github.com/yuxi120407/GenCELLAgent)** | 根据显微图像的特点，从六种分割器中选择一种。VLM 对结果评分，系统可记住配置并接受人工修正。 | `Microscopy` · `Text` `Interactive` · `2D` |
+| **[ask-to-mask](https://github.com/janelia-cellmap/ask-to-mask)** | VLM 编写提示，评审模型检查掩码并指导下一轮修正。三维掩码由 SAM 3 在相互垂直的切面上预测后投票生成。 | `Microscopy` · `Text` `Points` · `2D` `3D` |
+| **[FarmSeeker](https://github.com/WithoutOcean/FarmSeeker)** | 遇到难以辨认的农田区域时，调取更多影像，结合不同日期的信息推理，再用 SAM 2.1 修正掩码。 | `Remote sensing` · `Text` `Masks` · `2D` |
+| **[Refer-Agent](https://github.com/iSEE-Laboratory/Refer-Agent)** · [论文](https://arxiv.org/abs/2602.03595) | 多个 Agent 先核对目标描述，再由 SAM 2 沿视频帧传播掩码。 | `Video` · `Text` · `Video` |
+| **[Agentic-SAM](https://github.com/mdialameh/Agentic-SAM)** | 用 LangGraph 编排 SAM 3、Medical-SAM3 和 MedSAM2，按框分割 PTMC，在 RFA 视频中跟踪目标并实时记录。 | `Medical` · `Text` `Boxes` · `2D` |
+| **[MMedAgent](https://github.com/Wangyixinxin/MMedAgent)** · [论文](https://aclanthology.org/2024.findings-emnlp.510/) | 根据医学图像任务选择专用工具。分割时，框提示调用 MedSAM，文本提示调用 Grounding DINO 和 MedSAM。 | `Medical` · `Text` `Boxes` · `2D` |
+| **[Change-Agent](https://github.com/Chen-Yang-Liu/Change-Agent)** · [论文](https://ieeexplore.ieee.org/document/10591792) | 将双时相影像问题交给变化解译模型，返回变化掩码和描述，并回答追问。后续问答不修正掩码。 | `Remote sensing` · `Text` · `2D` |
+| **[LORE](https://github.com/nourhanb/LORE-Interactive-Agentic-Segmentation-Framework-)** | 根据当前掩码、误差残差和形状，决定请求点、框、涂鸦还是停止。目前仅发布了 Agent 代码。 | `Medical` · `Interactive` · `3D` |
 
-**说明。** `Change-Agent` 较难算严格意义的 Agent：其 Agent 层只是把查询路由到固定的解译模型，不会检查掩码再重试。`MMedAgent` 的分割只是若干工具族之一，条目描述的是它的工具选择闭环，而不是分割器本身。
+[↑ 返回分类浏览](#browse)
 
-[↑ Back to browse](#browse)
+<a name="harnesses--frameworks"></a>
 
-## Harnesses & Frameworks
-
-*运行框架：可复用的执行机制。*
+## 运行框架
 
 规划、代码生成与测试、预设、轨迹、预算、重试与评测划分。通用框架只有在仓库中能看到具体分割集成时才收录。
 
@@ -122,11 +114,11 @@ English: [README.md](README.md)
 
 **说明。** `VisionAgent` 文档完整、工具清单真实，但不建议在已废弃的仓库上开展新工作。`agentic-segmentation` 默认分支是 `integrate`，较重的运行产物用 DVC 管理，README 把工作定位为调查研究而非产品。
 
-[↑ Back to browse](#browse)
+[↑ 返回分类浏览](#browse)
 
-## Tools & Integrations
+<a name="tools--integrations"></a>
 
-*工具与集成：Agent 可调用的后端与接口。*
+## 工具与集成
 
 Agent 可以调用的后端、MCP 服务器、skill、插件与固定管线。这一节的重点是宿主（谁调用）与后端（谁计算）；包装器不是 Agent。
 
@@ -145,11 +137,11 @@ Agent 可以调用的后端、MCP 服务器、skill、插件与固定管线。�
 
 **说明。** `SAM 3` 权重需接受 Hugging Face 条款，仓库使用 Meta 自定义许可证。`SAM 3 Segmentation Skill` 按作者自述主要由 AI 编写，`ComfyUI Segmentation Agent` 的测试文件导入了仓库里不存在的类。`gfm-mcp` 为 GPL-3.0，`MedMCP` 声明未获临床使用许可。
 
-[↑ Back to browse](#browse)
+[↑ 返回分类浏览](#browse)
 
-## Evaluation & Benchmarks
+<a name="evaluation--benchmarks"></a>
 
-*评测与基准：结果分与过程分要分开看。*
+## 评测与基准
 
 测什么很关键：脚本跑通、模型自评掩码、对照人工标注的准确率，是三件不同的事。
 
@@ -167,27 +159,27 @@ Agent 可以调用的后端、MCP 服务器、skill、插件与固定管线。�
 | [GSFS-Bench](https://github.com/WithoutOcean/FarmSeeker) | FarmSeeker | 带推理—查询的耕地分割；数据集尚未发布。 |
 | [MedSegAgent 模型选择测试集](https://github.com/uni-medical/MedSegAgent/blob/main/evaluate.py) | MedSegAgent | 路由流水线的数据集命中率，不是掩码 Dice。 |
 
-[↑ Back to browse](#browse)
+[↑ 返回分类浏览](#browse)
 
-## Examples & Tutorials
+<a name="examples--tutorials"></a>
 
-*示例与教程：属于已收录项目的上手入口。*
+## 示例与教程
 
-可照着跑的示例。每条都属于上面已收录的项目，是上手入口，不是新项目。
+以下示例来自已收录项目，涵盖 notebook、运行回放和网页演示。
 
-| 示例 | 能得到什么 | 来源 |
+| 示例 | 能得到什么 | 来源与范围 |
 | :--- | :--- | :--- |
-| **[SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb)** | 官方 Notebook：构建 SAM 3、接入 vLLM 部署的 Qwen3-VL、运行 `run_single_image_inference`，保存预测、掩码与 Agent 历史。 | SAM 3 · `Natural images` |
-| **[VASA 演示与 trace 查看器](https://github.com/Wayne2Wang/VASA/tree/main/outputs)** | 三条已录制查询；打开 `trace.html` 即可回放规划、工具调用与掩码编辑，无需运行任何代码。 | VASA · `Natural images` |
-| **[nnInteractive Agent 网页演示](https://github.com/MIC-DKFZ/nninteractive-agent#web-demo)** | 浏览器聊天界面套用同一套 MCP 工具与 skill，配合实时 2D/3D 视图，无需自备 Agent。 | nnInteractive Agent · `Medical` |
+| **[SAM 3 Agent notebook](https://github.com/facebookresearch/sam3/blob/main/examples/sam3_agent.ipynb)** | 官方 Notebook：构建 SAM 3、接入 vLLM 部署的 Qwen3-VL、运行 `run_single_image_inference`，保存预测、掩码与 Agent 历史。 | SAM 3 · `Natural images` · `Text` · `2D` |
+| **[VASA 演示与 trace 查看器](https://github.com/Wayne2Wang/VASA/tree/main/outputs)** | 三条已录制查询；打开 `trace.html` 即可回放规划、工具调用与掩码编辑，无需运行任何代码。 | VASA · `Natural images` · `Text` · `2D` |
+| **[nnInteractive Agent 网页演示](https://github.com/MIC-DKFZ/nninteractive-agent#web-demo)** | 浏览器聊天界面套用同一套 MCP 工具与 skill，配合实时 2D/3D 视图，无需自备 Agent。 | nnInteractive Agent · `Medical` · `Interactive` · `3D` |
 
-[↑ Back to browse](#browse)
+[↑ 返回分类浏览](#browse)
 
-## Papers & Surveys
+<a name="papers--surveys"></a>
 
-*论文：与分割 Agent 直接相关的研究。*
+## 论文与综述
 
-与分割 Agent 直接相关的研究。项目已在上文有行时，论文并入该行，不在此重复。
+这里收录与分割 Agent 直接相关的研究。已有项目条目的论文可在对应项目名旁找到。
 
 | 工作 | 贡献 | 范围 |
 | :--- | :--- | :--- |
@@ -196,11 +188,11 @@ Agent 可以调用的后端、MCP 服务器、skill、插件与固定管线。�
 | **[VoxelPrompt](https://arxiv.org/abs/2410.08397)** | 面向 3D 医学影像的视觉语言 Agent：向冻结的分割网络输出可执行指令；未找到公开代码仓库。 | `Medical` · `Text` · `3D` |
 | **[SEER](https://github.com/Ztrura/SEER)** · [论文](https://arxiv.org/abs/2603.08215) | 推理模型：把临床语言落到图像证据并输出可供分割骨干执行的目标规格；已发布权重、推理代码与评测划分。 | `Medical` · `Text` · `3D` |
 
-[↑ Back to browse](#browse)
+[↑ 返回分类浏览](#browse)
 
-## Related Resources
+<a name="related-resources"></a>
 
-*相关资源：有用但不在收录边界内。*
+## 相关资源
 
 有用但不在收录边界内：模型层、相邻 Agent 方向，以及不按分割计分的基准。
 
@@ -216,13 +208,13 @@ Agent 可以调用的后端、MCP 服务器、skill、插件与固定管线。�
 | [Seg-Zero](https://github.com/JIA-Lab-research/Seg-Zero) | 带独立掩码解码器的推理链分割；没有工具闭环，因此只作外链。 |
 | [ThinkGeo](https://github.com/mbzuai-oryx/ThinkGeo) | 工具增强遥感 Agent 基准；不按分割质量计分。 |
 
-[↑ Back to browse](#browse)
+[↑ 返回分类浏览](#browse)
 
-## Maintenance
+<a name="maintenance"></a>
 
-*维护：靠读，不靠跑。*
+## 维护方式
 
-本清单靠阅读维护，不靠运行。每个候选都走三步：
+每个候选项目都经过以下三步资料核查。
 
 1. **发现。** 检索 GitHub 与上面列出的 awesome 清单，再沿论文与项目链接找到仓库和演示。
 2. **取证。** 阅读项目自己的 README；当条目声称存在某个闭环时，再读实现它的源码——工具定义、Agent 步骤、反馈处理、评测脚本。全程不克隆、不安装、不执行。
@@ -232,9 +224,9 @@ Agent 可以调用的后端、MCP 服务器、skill、插件与固定管线。�
 
 [网页版](https://qingchenzhguang.github.io/awesome-agentic-segmentation/)由同一份 JSON 通过 `python scripts/build_site.py` 生成；数据改动后重新构建 `index.html` 即可同步。
 
-## Open questions
+<a name="open-questions"></a>
 
-*待解问题：仍未验证或仍缺证据的地方。*
+## 待解问题
 
 - **独立评测。** BIABench 是本清单里唯一的独立基准；Agent 系统的证据大多由作者自己跑出。
 - **工业检测。** 没有核验到具备可检查工具闭环的 Agent 系统，因此该栏目有意留空，而不是拿模型填充。
@@ -242,15 +234,15 @@ Agent 可以调用的后端、MCP 服务器、skill、插件与固定管线。�
 - **运行验证。** 这里没有安装或运行任何项目，因此没有任何一行声称“可用”；脚本跑通不等于掩码质量好。
 - **工具与 skill 评测。** MCP 服务器和 Agent skill 几乎没有第三方评测，证据来自作者自述。
 
-## Contributing
+<a name="contributing"></a>
 
-*参与贡献：公开清单的收录与维护规则。*
+## 参与贡献
 
 仓库已公开，但暂未开放外部贡献流程。收录标准、分类规则、表格格式、来源要求与维护流程见 [CONTRIBUTING.md](CONTRIBUTING.md)；维护 Agent 请先读 [AGENTS.md](AGENTS.md)。要点是：每行要有规范链接、角色、一句事实性概述与标签，证据记录在 [data/resources.json](data/resources.json)，不确定的内容保持 `unknown`。
 
-## Usage notice
+<a name="usage-notice"></a>
 
-*使用声明：许可证与免责。*
+## 使用声明
 
 **本清单尚未选择开源许可证。** 清单公开可读，但在选定许可证之前，不授予转载或复用本汇编的权利。每个被链接项目仍适用其自身许可证，使用前请自行确认。本仓库没有搬运第三方 README、图片、数据集或代码，也不包含权重与数据集。
 

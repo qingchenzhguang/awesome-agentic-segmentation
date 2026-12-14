@@ -3,11 +3,10 @@
 
 Checks:
   1. data/resources.json parses and every entry has the required fields.
-  2. Every entry's name and URL appear in both README.md and README.zh-CN.md,
-     using the `**[Name](URL)**` form.
-  3. Both READMEs contain the same set of entry URLs.
-  4. Table-of-contents anchors resolve to headings.
-  5. Relative file links point at files that exist.
+  2. Canonical rows match the JSON names, URLs, order and scope tags.
+  3. Both task guides link to the same entries.
+  4. Navigation links resolve to headings or named anchors.
+  5. Relative Markdown and HTML links point at files that exist.
 
 Exit code 1 on any failure. Run from the repository root:
     python scripts/check_consistency.py
@@ -62,40 +61,47 @@ def main() -> int:
         "README.zh-CN.md": (ROOT / "README.zh-CN.md").read_text(encoding="utf-8"),
     }
 
-    url_sets = {}
+    task_links = {}
     for filename, text in readmes.items():
-        found = set(re.findall(r"\]\((https?://[^)\s]+)\)", text))
-        url_sets[filename] = found
-        for entry in entries:
-            candidates = [f"**[{entry['name']}]({entry['url']})**"]
-            if entry.get("name_zh"):
-                candidates.append(f"**[{entry['name_zh']}]({entry['url']})**")
-            if not any(candidate in text for candidate in candidates):
-                problems.append(f"{filename}: entry not rendered as expected: {entry['name']}")
+        rows = re.findall(r"^\| \*\*\[([^]]+)\]\(([^)]+)\)\*\*(.+)$", text, re.MULTILINE)
+        if len(rows) != len(entries):
+            problems.append(f"{filename}: expected {len(entries)} entries, got {len(rows)}")
+        for (name, url, rest), entry in zip(rows, entries):
+            expected = entry["name"]
+            if filename == "README.zh-CN.md":
+                expected = entry.get("name_zh", expected)
+            if (name, url) != (expected, entry["url"]):
+                problems.append(f"{filename}: expected {expected} ({entry['url']}), got {name} ({url})")
+            scope = rest.rstrip(" |").split("|")[-1]
+            tags = [tag for key in ("domain", "prompt", "dim") for tag in entry["tags"][key]]
+            if re.findall(r"`([^`]+)`", scope) != tags:
+                problems.append(f"{filename}: {name} has inconsistent scope tags")
 
-        skip_headings = {"Contents", "Legend", "目录", "图例"}
-        for heading in re.findall(r"^##\s+(.+)$", text, flags=re.MULTILINE):
-            if heading in skip_headings:
-                continue
-            anchor = slug(heading)
-            linked = f"](#{anchor})" in text or f'href="#{anchor}"' in text
-            if filename == "README.md" and not linked:
-                problems.append(f"{filename}: heading has no TOC link: {heading}")
-
-        for target in re.findall(r"\]\((?!#)([^):\s]+\.(?:md|json|svg))\)", text):
-            if not (ROOT / target).exists():
+        headings = re.findall(r"^##\s+(.+)$", text, re.MULTILINE)
+        anchors = {slug(heading) for heading in headings}
+        anchors.update(re.findall(r'<a name="([^"]+)"', text))
+        targets = re.findall(r"\]\(([^)]+)\)", text) + re.findall(r'(?:href|src)="([^"]+)"', text)
+        linked = {target[1:] for target in targets if target.startswith("#")}
+        for missing in sorted(linked - anchors):
+            problems.append(f"{filename}: missing anchor #{missing}")
+        if filename == "README.md":
+            for missing in sorted(anchors - linked):
+                problems.append(f"{filename}: heading has no navigation link: #{missing}")
+        for target in targets:
+            path = target.split("#", 1)[0]
+            if path and "://" not in path and not (ROOT / path).is_file():
                 problems.append(f"{filename}: relative link missing on disk: {target}")
 
-    for entry in entries:
-        for filename, found in url_sets.items():
-            if entry["url"] not in found and entry["id"] not in ("vasa-demo", "nninteractive-web-demo"):
-                problems.append(f"{filename}: URL absent: {entry['url']}")
+        # Find the guide by its heading even if another section moves above it.
+        sections = re.split(r"^## ", text, flags=re.MULTILINE)
+        guide = next((part for part in sections if part.startswith(("Start here\n", "按任务查找\n"))), "")
+        task_links[filename] = re.findall(r"\]\((https?://[^)]+)\)", guide)
+        unknown = set(task_links[filename]) - {entry["url"] for entry in entries}
+        for url in sorted(unknown):
+            problems.append(f"{filename}: task guide links outside the catalogue: {url}")
 
-    listed_en = {u for u in url_sets["README.md"]}
-    listed_zh = {u for u in url_sets["README.zh-CN.md"]}
-    only_en = {u for u in listed_en - listed_zh if "README" in u or "raw.github" in u}
-    if only_en:
-        problems.append(f"URLs only in English README (external, informational): {sorted(only_en)}")
+    if not task_links["README.md"] or task_links["README.md"] != task_links["README.zh-CN.md"]:
+        problems.append("Task guides must link to the same entries in the same order")
 
     counts: dict[str, int] = {}
     for entry in entries:

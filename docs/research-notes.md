@@ -84,6 +84,15 @@ with a public web page" was never an option. The site is generated from `data/re
 `index.html` is generated — edit the JSON or the builder, then rebuild. No licence was added: the
 list is public to read, but reuse rights remain ungranted until the owner chooses one.
 
+### Task navigation and visual review, 2026-12-14
+
+The [RSI Infra list](https://github.com/usail-hkust/awesome-rsi-infra) uses an illustration to
+explain the idea behind its taxonomy. Here the original butterfly diagram shows how a missed
+region prompts another tool call. It is a schematic example. The first task link leads to VASA's
+recorded traces so readers can inspect actual decisions. Both READMEs now put tasks and the role
+index before the taxonomy. The website lets readers combine an imaging domain, a role and search
+terms. These presentation changes use the existing 33 entries and their recorded evidence dates.
+
 ## 3. Why each entry is on the list (short evidence)
 
 Agent/applications:
@@ -215,6 +224,20 @@ Deferred rather than rejected (worth another pass):
    about page-level badges and archive banners are marked unknown.
 
 ## 6. Follow-up queue
+
+### Reading and navigation
+
+- Compare the feedback signals of the 13 agent entries from their recorded evidence. Distinguish
+  a revised mask, a revised prompt and routing without a retry. Mark uncertain cases explicitly.
+  Use this comparison to decide which paths belong in a visual guide to the roles.
+- Revisit the project tables at a 390 px viewport. In the first pass the task and role tables fit
+  the 324 px GitHub column, while the agent table needed 404 px. Check long names and tags in both
+  languages and keep the canonical names and search terms intact.
+- For each layout change, run `python scripts/check_consistency.py` and rebuild the site with
+  `python scripts/build_site.py`. Check the task links, a combined domain and role filter, an
+  empty result and clearing the filters on desktop and mobile.
+
+### Evidence and coverage
 
 - Re-check the deferred repositories above for code release (RSure-Agent, HiRS-Agent, TGS-Agent) and
   re-title them from `Paper only` if code appears.
